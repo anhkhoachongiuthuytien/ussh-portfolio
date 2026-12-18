@@ -6,7 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BIOMES, STUDENT_PROFILE } from "@/data/portfolio";
 import { useOcean } from "@/context/OceanContext";
 import { BlurRevealText } from "@/components/motion/OceanPrimitives";
-import { CurtainsWaveImage } from "@/components/ocean/CurtainsWaveImage";
+import { OceanDiveProfile } from "@/components/home/OceanDiveProfile";
 import { LiquidRippleOverlay } from "@/components/ocean/LiquidRippleCard";
 import { OceanLink } from "@/components/ocean/OceanLink";
 import {
@@ -500,29 +500,14 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
       </section>
 
       {/* ====================================================================
-          PANORAMIC FULL-WIDTH OCEAN WIDE BREAK (Cuts reading rhythm cleanly)
+          INTERACTIVE BATHYMETRIC DIVE PROFILE (0m -> -3800m, replaces static photo)
           ==================================================================== */}
       <section
-        aria-label="Khoảng nghỉ mặt biển tầng ánh sáng"
-        className="relative z-20 mx-auto max-w-7xl px-4 py-6 sm:px-8"
+        aria-label="Mặt cắt hải đồ độ sâu 7 bài tập"
+        className="relative z-20 mx-auto max-w-6xl px-6 py-6 sm:px-10"
       >
-        <OceanReveal className="relative">
-          <CurtainsWaveImage
-            src={BIOMES.surface.imagePath}
-            alt="Ánh nắng sớm xuyên qua mặt biển tầng 0m đến -50m"
-            topHex="#d8eceb"
-            bottomHex="#134e6f"
-            accentHex="#c86446"
-            className="aspect-[16/9] w-full rounded-sm shadow-[0_30px_70px_-38px_rgba(10,31,46,0.45)] sm:aspect-[21/9]"
-          />
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-            <p className="ocean-telemetry text-[10.5px] text-ocean-ink-muted">
-              TẦNG ÁNH SÁNG (-26M) · KHOẢNG MỞ MẶT BIỂN GIỮA HÀNH TRÌNH HỒ SƠ
-            </p>
-            <p className="ocean-telemetry text-[10.5px] text-ocean-accent">
-              0M → -50M · EPIPELAGIC
-            </p>
-          </div>
+        <OceanReveal>
+          <OceanDiveProfile />
         </OceanReveal>
       </section>
 

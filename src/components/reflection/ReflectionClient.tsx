@@ -9,7 +9,7 @@ import {
 } from "@/data/portfolio";
 import { useOcean } from "@/context/OceanContext";
 import { OceanLink } from "@/components/ocean/OceanLink";
-import { CurtainsWaveImage } from "@/components/ocean/CurtainsWaveImage";
+import { CompetenceAscensionMap } from "@/components/reflection/CompetenceAscensionMap";
 import {
   BuoyancyLineReveal,
   HoverWaveUnderline,
@@ -293,26 +293,9 @@ export function ReflectionClient() {
             </div>
           </div>
 
-          {/* Full-Bleed Panoramic Snell's Window Sunrise Break */}
-          <OceanReveal className="pt-4 sm:-mx-4 lg:-mx-12">
-            <div className="relative">
-              <CurtainsWaveImage
-                src={BIOMES.ascent.imagePath}
-                alt="Ánh bình minh xuyên mặt biển từ dưới nước nhìn lên"
-                topHex="#ffe8c2"
-                bottomHex="#174c63"
-                accentHex="#e0a96d"
-                className="aspect-[16/9] w-full rounded-sm shadow-[0_32px_80px_-40px_rgba(2,10,18,0.88)] sm:aspect-[21/10]"
-              />
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
-                <p className="ocean-telemetry text-[10.5px] text-[#9ec7d8]">
-                  CỬA SỔ SNELL · ÁNH NẮNG MẶT BIỂN NHÌN TỪ DƯỚI ĐỘ SÂU
-                </p>
-                <p className="ocean-telemetry text-[10.5px] text-[#e5ba78]">
-                  -450M → 0M · ASCENSION
-                </p>
-              </div>
-            </div>
+          {/* Interactive 4-Pillar Digital Competence Constellation & Snell Horizon (replaces static photo) */}
+          <OceanReveal className="pt-4">
+            <CompetenceAscensionMap />
           </OceanReveal>
         </article>
 
