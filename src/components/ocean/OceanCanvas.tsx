@@ -37,11 +37,13 @@ export function OceanCanvas() {
     pointer,
     scrollProgress,
     scrollVelocity,
+    transition,
   } = useOcean();
 
   const biomeRef = useRef<BiomeId>(biomeId);
   const modeRef = useRef(ecosystemMode);
   const scrollProgRef = useRef(scrollProgress);
+  const transitionRef = useRef(transition);
 
   useEffect(() => {
     biomeRef.current = biomeId;
@@ -54,6 +56,10 @@ export function OceanCanvas() {
   useEffect(() => {
     scrollProgRef.current = scrollProgress;
   }, [scrollProgress]);
+
+  useEffect(() => {
+    transitionRef.current = transition;
+  }, [transition]);
 
   useEffect(() => {
     if (ecosystemMode === "off") return;
@@ -259,6 +265,9 @@ export function OceanCanvas() {
     const targetLight = new THREE.Color();
     const pointer3D = new THREE.Vector3();
     const clock = new THREE.Clock();
+    let snowClock = 0;
+    let camTransitionX = 0;
+    let camTransitionY = 0;
 
     const animate = (timestampMs = performance.now()) => {
       if (disposed || contextLost) return;
@@ -287,9 +296,27 @@ export function OceanCanvas() {
       sunLight.color.lerp(targetLight, 0.045);
       rimLight.color.lerp(targetAccent, 0.045);
 
-      camera.position.x += (pointer.current.x * 0.55 - camera.position.x) * 0.03;
-      camera.position.y += (pointer.current.y * 0.38 - camera.position.y) * 0.03;
-      camera.lookAt(0, 0, -4);
+      // Smooth camera depth / lateral impulse during 3-phase Dive / Current Drift / Ascend transitions
+      const activeTx = transitionRef.current;
+      let targetTxX = 0;
+      let targetTxY = 0;
+      if (activeTx) {
+        if (activeTx.style === "current") {
+          targetTxX = activeTx.direction === "forward" ? 1.35 : -1.35;
+        } else if (activeTx.style === "ascension" || activeTx.style === "tide") {
+          targetTxY = 1.45;
+        } else {
+          targetTxY = activeTx.direction === "forward" ? -1.45 : 1.15;
+        }
+      }
+      camTransitionX += (targetTxX - camTransitionX) * 0.065;
+      camTransitionY += (targetTxY - camTransitionY) * 0.065;
+
+      camera.position.x +=
+        (pointer.current.x * 0.55 + camTransitionX - camera.position.x) * 0.045;
+      camera.position.y +=
+        (pointer.current.y * 0.38 + camTransitionY - camera.position.y) * 0.045;
+      camera.lookAt(camTransitionX * 0.25, camTransitionY * 0.2, -4);
 
       optics.uniforms.uSunPos.value.x +=
         (0.52 + pointer.current.x * 0.14 - optics.uniforms.uSunPos.value.x) * 0.04;
@@ -358,17 +385,33 @@ export function OceanCanvas() {
       }
 
       const isAscending = activeBiome === "ascent" || activeBiome === "atlas";
-      marineSnow.uniforms.uTime.value =
-        t * (activeBiome === "ascent" ? 1.0 + ascentLight * 1.4 : 1.0);
+      // Scroll velocity accelerates marine snow / rising bubbles smoothly, settling gently when idle
+      const velocityBoost = Math.min(4.2, Math.abs(sVel) * 0.14);
+      const baseSnowSpeed = activeBiome === "ascent" ? 1.0 + ascentLight * 1.4 : 1.0;
+      snowClock += dt * (baseSnowSpeed + velocityBoost);
+      marineSnow.uniforms.uTime.value = snowClock;
       marineSnow.uniforms.uCam.value.copy(camera.position);
-      marineSnow.uniforms.uDirection.value = isAscending ? 1.0 : -1.0;
+      // Fast downward scroll drives snow/bubbles upward relative to diver; gentle idle drift follows biome
+      const targetSnowDir =
+        Math.abs(sVel) > 1.2
+          ? sVel > 0
+            ? 1.0
+            : -1.0
+          : isAscending
+            ? 1.0
+            : -1.0;
+      marineSnow.uniforms.uDirection.value +=
+        (targetSnowDir - marineSnow.uniforms.uDirection.value) * 0.08;
       marineSnow.points.rotation.z +=
-        (sVel * -0.0045 - marineSnow.points.rotation.z) * 0.08;
+        (sVel * -0.005 - marineSnow.points.rotation.z) * 0.08;
       marineSnow.uniforms.uColor.value.lerp(
         new THREE.Color(activeBiome === "ascent" ? "#fff1d4" : "#e3f5fa"),
         0.05
       );
-      marineSnow.uniforms.uOpacity.value = isAscending ? 0.56 : 0.4;
+      marineSnow.uniforms.uOpacity.value = Math.min(
+        0.72,
+        (isAscending ? 0.56 : 0.42) + velocityBoost * 0.05
+      );
 
       // Active pointer in 3D world space (projected onto z = -6.5 interaction plane)
       const livePtr = pointer.current.active

@@ -44,21 +44,33 @@ export function CurtainsWaveImage({
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // Scroll-velocity wave skew & parallax
+  // 3-Layer Parallax (1.06x image plane) + subtle velocity skew clamped to ±1.2deg returning to 0deg
   useEffect(() => {
     if (reducedMotion) return;
 
     let raf = 0;
     let smoothedVel = 0;
+    let smoothedParallaxY = 0;
     const tick = () => {
-      smoothedVel += (scrollVelocity.current - smoothedVel) * 0.08;
-      if (imgRef.current) {
-        const clamped = Math.max(-22, Math.min(22, smoothedVel));
-        const skewY = clamped * 0.085;
-        const scaleY = 1.05 + Math.min(0.045, Math.abs(clamped) * 0.002);
-        const shiftX = imgRef.current.dataset.px ? Number(imgRef.current.dataset.px) : 0;
-        const shiftY = imgRef.current.dataset.py ? Number(imgRef.current.dataset.py) : 0;
-        imgRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) scale(${scaleY}) skewY(${skewY.toFixed(2)}deg)`;
+      smoothedVel += (scrollVelocity.current - smoothedVel) * 0.09;
+      if (imgRef.current && frameRef.current) {
+        const skewY = Math.max(-1.2, Math.min(1.2, smoothedVel * 0.055));
+        const scaleY = 1.06 + Math.min(0.025, Math.abs(skewY) * 0.014);
+        const rect = frameRef.current.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+        const targetParallaxY = Math.max(-18, Math.min(18, centerOffset * 28));
+        smoothedParallaxY += (targetParallaxY - smoothedParallaxY) * 0.1;
+
+        const shiftX = imgRef.current.dataset.px
+          ? Number(imgRef.current.dataset.px)
+          : 0;
+        const shiftY = imgRef.current.dataset.py
+          ? Number(imgRef.current.dataset.py)
+          : 0;
+        imgRef.current.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${(
+          shiftY + smoothedParallaxY
+        ).toFixed(1)}px, 0) scale(${scaleY.toFixed(4)}) skewY(${skewY.toFixed(2)}deg)`;
       }
       raf = requestAnimationFrame(tick);
     };

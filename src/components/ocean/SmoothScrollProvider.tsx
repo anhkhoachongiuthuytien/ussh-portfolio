@@ -9,6 +9,13 @@ import { useOcean } from "@/context/OceanContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
+/**
+ * Underwater Fluid Scroll Physics (Lenis + GSAP ScrollTrigger):
+ * - Underwater weighted inertia (`lerp: 0.085`) synced to `gsap.ticker` with `lagSmoothing(0)`
+ * - Respects `[data-lenis-prevent]` on Google Drive `<iframe>` containers so document reading scrolls natively
+ * - Exposes clean event hooks (`ocean-lenis-stop`, `ocean-lenis-start`, `ocean-scroll-reset`, `ocean-scroll-to`)
+ *   for zero-jump 3-phase route transitions and right-side Depth Rail scrubbing.
+ */
 export function SmoothScrollProvider({
   children,
 }: {
@@ -33,6 +40,8 @@ export function SmoothScrollProvider({
       const onReset = () => {
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
         setScrollProgress(0);
+        scrollVelocity.current = 0;
+        ScrollTrigger.refresh();
       };
       const onScrollTo = (e: Event) => {
         const y = (e as CustomEvent<number>).detail ?? 0;
@@ -52,10 +61,16 @@ export function SmoothScrollProvider({
       autoRaf: false,
       autoResize: true,
       stopInertiaOnNavigate: true,
-      duration: 0.95,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.085,
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.35,
+      prevent: (node) =>
+        Boolean(
+          node.closest?.(
+            "[data-lenis-prevent], [data-lenis-prevent-wheel], [data-lenis-prevent-touch], iframe"
+          )
+        ),
     });
     lenisRef.current = lenis;
 
@@ -65,9 +80,19 @@ export function SmoothScrollProvider({
       scrollVelocity.current = instance.velocity || 0;
     };
 
+    const handleStop = () => {
+      lenis.stop();
+      scrollVelocity.current = 0;
+    };
+
+    const handleStart = () => {
+      lenis.resize();
+      lenis.start();
+      ScrollTrigger.refresh();
+    };
+
     const handleReset = () => {
       lenis.stop();
-      lenis.start();
       lenis.resize();
       lenis.scrollTo(0, { immediate: true, force: true });
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -83,10 +108,12 @@ export function SmoothScrollProvider({
     };
 
     lenis.on("scroll", handleScroll);
+    window.addEventListener("ocean-lenis-stop", handleStop);
+    window.addEventListener("ocean-lenis-start", handleStart);
     window.addEventListener("ocean-scroll-reset", handleReset);
     window.addEventListener("ocean-scroll-to", handleScrollTo);
 
-    // Watch document height changes (images, iframes, route swaps) so Lenis never traps scroll at stale height
+    // Keep Lenis document height synced across images, Drive iframes & route swaps
     const resizeObserver = new ResizeObserver(() => {
       lenis.resize();
     });
@@ -94,13 +121,16 @@ export function SmoothScrollProvider({
 
     const tickerUpdate = (time: number) => {
       lenis.raf(time * 1000);
-      scrollVelocity.current *= 0.92;
+      // Natural underwater damping so velocity eases smoothly back to zero when scrolling stops
+      scrollVelocity.current *= 0.9;
     };
     gsap.ticker.add(tickerUpdate);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
       resizeObserver.disconnect();
+      window.removeEventListener("ocean-lenis-stop", handleStop);
+      window.removeEventListener("ocean-lenis-start", handleStart);
       window.removeEventListener("ocean-scroll-reset", handleReset);
       window.removeEventListener("ocean-scroll-to", handleScrollTo);
       gsap.ticker.remove(tickerUpdate);
@@ -110,15 +140,15 @@ export function SmoothScrollProvider({
     };
   }, [setScrollProgress, scrollVelocity]);
 
-  // Recalculate Lenis scroll height & ScrollTrigger cleanly after every route swap
+  // Recalculate Lenis height & ScrollTrigger cleanly after route mount (including Back/Forward)
   useEffect(() => {
     const syncLayout = () => {
       lenisRef.current?.resize();
       ScrollTrigger.refresh();
     };
     const raf = requestAnimationFrame(syncLayout);
-    const t1 = window.setTimeout(syncLayout, 180);
-    const t2 = window.setTimeout(syncLayout, 520);
+    const t1 = window.setTimeout(syncLayout, 220);
+    const t2 = window.setTimeout(syncLayout, 560);
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(t1);

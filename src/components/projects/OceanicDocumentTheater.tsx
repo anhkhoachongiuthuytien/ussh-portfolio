@@ -56,8 +56,13 @@ export function OceanicDocumentTheater({
         </MagneticWrap>
       </div>
 
-      {/* High-Contrast Safe Reading Corridor Iframe (Biome-matched surface, zero dark flash on light zones) */}
-      <div className="relative min-h-[84vh] w-full overflow-hidden border border-ocean-border bg-ocean-surface-solid">
+      {/* High-Contrast Safe Reading Corridor Iframe (data-lenis-prevent ensures 100% smooth native Drive scroll) */}
+      <div
+        data-lenis-prevent="true"
+        data-lenis-prevent-wheel="true"
+        data-lenis-prevent-touch="true"
+        className="relative min-h-[84vh] w-full overflow-hidden border border-ocean-border bg-ocean-surface-solid"
+      >
         {!iframeLoaded && (
           <div
             aria-live="polite"
