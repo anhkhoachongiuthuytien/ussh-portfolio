@@ -193,9 +193,59 @@ export function ProjectsAtlasClient() {
       </header>
 
       {/* ====================================================================
-          7 DISTINCT MUSEUM-EDITORIAL COMPOSITIONS
+          CURVED OCEANIC STREAM MAP + 7 DISTINCT MUSEUM-EDITORIAL COMPOSITIONS
           ==================================================================== */}
-      <ol ref={listRef} className="relative mt-20 space-y-28 sm:space-y-36">
+      <div className="relative mt-20">
+        {/* Sweeping Curved Current Axis SVG weaving behind all 7 specimens (Desktop) */}
+        <svg
+          viewBox="0 0 1000 3000"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-1/2 z-0 hidden h-full w-full max-w-5xl -translate-x-1/2 lg:block"
+          fill="none"
+        >
+          {/* Base dashed bathymetric current path */}
+          <path
+            d="M 500 20 C 780 260, 210 620, 520 920 C 810 1200, 190 1560, 500 1880 C 800 2180, 230 2560, 500 2970"
+            stroke="var(--biome-accent)"
+            strokeWidth="1.25"
+            strokeDasharray="4 8"
+            opacity="0.34"
+          />
+          {/* Scroll-illuminated luminous current trace following descent */}
+          <path
+            d="M 500 20 C 780 260, 210 620, 520 920 C 810 1200, 190 1560, 500 1880 C 800 2180, 230 2560, 500 2970"
+            stroke="var(--biome-accent)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            pathLength={1}
+            strokeDasharray="1"
+            strokeDashoffset={Math.max(0, 1 - Math.min(1, scrollProgress * 1.06 + 0.06))}
+            opacity="0.55"
+            style={{
+              filter: "drop-shadow(0 0 6px var(--biome-accent))",
+              transition: "stroke-dashoffset 140ms linear",
+            }}
+          />
+        </svg>
+
+        {/* Subtle centered vertical dashed connecting current line on Mobile/Tablet */}
+        <svg
+          viewBox="0 0 20 2000"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-1/2 z-0 h-full w-5 -translate-x-1/2 opacity-30 lg:hidden"
+          fill="none"
+        >
+          <path
+            d="M 10 0 L 10 2000"
+            stroke="var(--biome-accent)"
+            strokeWidth="1.2"
+            strokeDasharray="4 8"
+          />
+        </svg>
+
+        <ol ref={listRef} className="relative z-10 space-y-28 sm:space-y-36">
         {/* ------------------------------------------------------------------
             BÀI 1 (-80m): FULL-WIDTH CINEMATIC BANNER + ILLUMINATED BRANCH LINES
            ------------------------------------------------------------------ */}
@@ -1050,6 +1100,7 @@ export function ProjectsAtlasClient() {
           </OceanLink>
         </li>
       </ol>
+      </div>
 
       {/* Bottom Transition to Reflection (-3800m -> 0m) */}
       <div className="mt-32 border-t border-ocean-border pt-16 text-center">
