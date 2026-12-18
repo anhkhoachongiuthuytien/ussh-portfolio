@@ -7,7 +7,6 @@ import { useOcean } from "@/context/OceanContext";
 import { DEPTH_RAIL_STOPS, STUDENT_PROFILE } from "@/data/portfolio";
 import { OceanLink } from "./OceanLink";
 import {
-  HoverWaveUnderline,
   MagneticWrap,
   SmoothRollingNumber,
 } from "@/components/typography/KineticTypography";
@@ -20,14 +19,19 @@ const EXHIBITION_NAV = [
 ];
 
 /**
- * Zero-Button-Clutter Organic Exhibition Chrome:
- * - Adaptive frosted header veil matches the active biome cleanly (zero black-white flash,
- *   zero stuck orange focus boxes on navigation links)
+ * Editorial Exhibition Chrome:
+ * - Floating frosted-glass top navigation bridge (Swiss-editorial proportions, sliding pill,
+ *   centered quiet depth coordinate & hairline scroll progress)
  * - Right edge: ultra-thin draggable Depth & Hydrostatic Pressure rail (0m -> -3800m, atm)
  */
 export function OceanNavigation() {
   const pathname = usePathname();
-  const { liveDepthMeters, navigateWithTransition, scrollProgress } = useOcean();
+  const {
+    activeVisualBiome,
+    liveDepthMeters,
+    navigateWithTransition,
+    scrollProgress,
+  } = useOcean();
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [hoverStopIdx, setHoverStopIdx] = useState<number | null>(null);
@@ -35,23 +39,37 @@ export function OceanNavigation() {
   const isProjectDetail =
     pathname.startsWith("/projects/") && pathname !== "/projects";
   const cleanPath = pathname.replace(/\/$/, "") || "/";
+  const isLightSurface = cleanPath === "/";
   const p = Math.min(1, Math.max(0, scrollProgress));
 
-  // Smooth scroll-interpolated deep-ocean header tint on /projects & /reflection (never flashes light)
-  const headerScrollStyle: React.CSSProperties | undefined =
-    cleanPath === "/reflection"
+  // Smooth scroll-interpolated floating glass surface (light sea-glass on `/`, deep dark ocean on all other pages)
+  const pillStyle: React.CSSProperties = isLightSurface
+    ? {
+        backgroundColor: "rgba(246, 250, 249, 0.78)",
+        borderColor: "rgba(19, 78, 111, 0.14)",
+        boxShadow:
+          "0 14px 36px -22px rgba(10, 31, 46, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.75)",
+      }
+    : cleanPath === "/reflection"
       ? {
           backgroundColor: `rgba(${Math.round(8 + p * 8)}, ${Math.round(
-            23 + p * 27
-          )}, ${Math.round(41 + p * 35)}, 0.84)`,
+            23 + p * 25
+          )}, ${Math.round(41 + p * 32)}, 0.76)`,
+          borderColor: "rgba(232, 244, 250, 0.14)",
+          boxShadow:
+            "0 18px 44px -22px rgba(2, 8, 16, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         }
-      : cleanPath === "/projects"
-      ? {
-          backgroundColor: `rgba(${Math.round(14 - p * 7)}, ${Math.round(
-            38 - p * 18
-          )}, ${Math.round(62 - p * 26)}, 0.84)`,
-        }
-      : undefined;
+      : {
+          backgroundColor:
+            cleanPath === "/projects"
+              ? `rgba(${Math.round(11 - p * 5)}, ${Math.round(
+                  31 - p * 14
+                )}, ${Math.round(52 - p * 20)}, 0.78)`
+              : "rgba(8, 25, 38, 0.78)",
+          borderColor: "rgba(232, 244, 250, 0.14)",
+          boxShadow:
+            "0 18px 44px -22px rgba(2, 8, 16, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+        };
 
   const safeDepth = Math.max(0, liveDepthMeters);
   const pressureAtm = (1 + safeDepth / 10).toFixed(1);
@@ -62,7 +80,10 @@ export function OceanNavigation() {
       const track = trackRef.current;
       if (!track) return;
       const rect = track.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
+      const ratio = Math.min(
+        1,
+        Math.max(0, (clientY - rect.top) / rect.height)
+      );
       const stopIdx = Math.min(
         DEPTH_RAIL_STOPS.length - 1,
         Math.round(ratio * (DEPTH_RAIL_STOPS.length - 1))
@@ -97,7 +118,10 @@ export function OceanNavigation() {
     const track = trackRef.current;
     if (track) {
       const rect = track.getBoundingClientRect();
-      const ratio = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+      const ratio = Math.min(
+        1,
+        Math.max(0, (e.clientY - rect.top) / rect.height)
+      );
       const idx = Math.min(
         DEPTH_RAIL_STOPS.length - 1,
         Math.round(ratio * (DEPTH_RAIL_STOPS.length - 1))
@@ -117,66 +141,97 @@ export function OceanNavigation() {
 
   return (
     <>
-      {/* Adaptive Frosted Minimal Top Header — smooth scroll-interpolated dark sync on deep pages */}
-      <header
-        style={headerScrollStyle}
-        className="no-print fixed left-0 right-0 top-0 z-40 border-b border-ocean-border/60 bg-ocean-bg/85 px-3 py-3.5 text-ocean-ink backdrop-blur-md transition-colors duration-700 sm:px-10 sm:py-4"
-      >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3">
-          {/* Left slot: Official USSH emblem + flat ← Hải trình on project detail pages, or monogram on main routes */}
-          <div className="shrink-0">
+      {/* Floating Editorial Frosted-Glass Navigation Bridge */}
+      <header className="no-print pointer-events-none fixed left-0 right-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div
+          style={pillStyle}
+          className="pointer-events-auto relative mx-auto flex max-w-5xl items-center justify-between gap-2 overflow-hidden rounded-full border px-3 py-2 text-ocean-ink backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-700 sm:px-5 sm:py-2.5"
+        >
+          {/* Left Wing: Official USSH Seal + Editorial Signature (or ← Hải trình on detail pages) */}
+          <div className="flex shrink-0 items-center gap-2.5">
             {isProjectDetail ? (
-              <div className="flex items-center gap-3">
+              <>
                 <OceanLink
                   href="/"
                   transitionStyle="tide"
                   aria-label="Trang chủ Portfolio USSH"
-                  className="inline-flex shrink-0 items-center outline-none focus:outline-none focus-visible:outline-none"
+                  className="inline-flex shrink-0 items-center rounded-full ring-1 ring-ocean-border-strong/70 transition-transform duration-300 hover:scale-105"
                 >
                   <img
                     src={assetPath(STUDENT_PROFILE.usshLogoPath)}
                     alt="Logo USSH – ĐHQGHN"
-                    className="h-6 w-6 rounded-full bg-white/90 object-contain p-[1px] shadow-sm transition-transform hover:scale-105"
+                    className="h-6 w-6 rounded-full bg-white/95 object-contain p-[1px] sm:h-7 sm:w-7"
                   />
                 </OceanLink>
-                <span aria-hidden="true" className="h-3.5 w-px bg-ocean-border-strong" />
-                <MagneticWrap maxPull={3.5}>
+                <span
+                  aria-hidden="true"
+                  className="h-3.5 w-px bg-ocean-border-strong/70"
+                />
+                <MagneticWrap maxPull={2.5}>
                   <OceanLink
                     href="/projects"
                     transitionStyle="submersion"
                     direction="backward"
-                    className="group relative inline-flex items-center gap-1.5 whitespace-nowrap pb-1 text-xs tracking-[0.12em] text-ocean-ink-muted outline-none transition-colors hover:text-ocean-ink focus:outline-none focus-visible:outline-none"
+                    className="group inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium tracking-[0.04em] text-ocean-ink-muted transition-colors hover:text-ocean-ink sm:text-[13px]"
                   >
-                    <span aria-hidden="true" className="transition-transform group-hover:-translate-x-1">
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-300 group-hover:-translate-x-1"
+                    >
                       ←
                     </span>
                     <span>Hải trình</span>
-                    <HoverWaveUnderline />
                   </OceanLink>
                 </MagneticWrap>
-              </div>
+              </>
             ) : (
               <OceanLink
                 href="/"
                 transitionStyle="tide"
-                className="group inline-flex items-center gap-2 whitespace-nowrap outline-none focus:outline-none focus-visible:outline-none sm:gap-2.5"
+                className="group inline-flex items-center gap-2.5 whitespace-nowrap"
               >
-                <img
-                  src={assetPath(STUDENT_PROFILE.usshLogoPath)}
-                  alt="Logo USSH – ĐHQGHN"
-                  className="h-6 w-6 rounded-full bg-white/90 object-contain p-[1px] shadow-sm transition-transform group-hover:scale-105 sm:h-7 sm:w-7"
-                />
-                <span className="font-mono text-[10px] tracking-[0.14em] text-ocean-ink-muted transition-colors group-hover:text-ocean-ink sm:text-[11px] sm:tracking-[0.2em]">
-                  <span className="hidden sm:inline">25031116 · </span>USSH
+                <span className="inline-flex shrink-0 items-center rounded-full ring-1 ring-ocean-border-strong/70 transition-transform duration-300 group-hover:scale-105">
+                  <img
+                    src={assetPath(STUDENT_PROFILE.usshLogoPath)}
+                    alt="Logo USSH – ĐHQGHN"
+                    className="h-6 w-6 rounded-full bg-white/95 object-contain p-[1px] sm:h-7 sm:w-7"
+                  />
+                </span>
+                <span className="flex items-baseline gap-2">
+                  <span className="font-editorial hidden text-[17px] italic leading-none text-ocean-ink md:inline">
+                    {STUDENT_PROFILE.fullName}
+                  </span>
+                  <span className="font-mono text-[10px] tracking-[0.14em] text-ocean-ink-muted transition-colors group-hover:text-ocean-ink sm:text-[10.5px]">
+                    <span className="hidden sm:inline">25031116 · </span>USSH
+                  </span>
                 </span>
               </OceanLink>
             )}
           </div>
 
-          {/* Right 3-word flat navigation with 1px animated wavy underline (zero orange focus box) */}
+          {/* Center Quiet Depth Coordinate (Desktop lg+, fills center void cleanly without neon) */}
+          <div
+            aria-hidden="true"
+            className="hidden items-center gap-2.5 font-mono text-[10px] tracking-[0.15em] text-ocean-ink-muted lg:flex"
+          >
+            <span className="tabular-nums text-ocean-accent">
+              <SmoothRollingNumber
+                value={safeDepth}
+                prefix="-"
+                suffix="m"
+                zeroText="0m"
+              />
+            </span>
+            <span className="opacity-35">/</span>
+            <span className="max-w-[175px] truncate uppercase">
+              {activeVisualBiome.zoneTitle}
+            </span>
+          </div>
+
+          {/* Right Wing: 3-Item Segmented Editorial Navigation with Sliding Frosted Pill */}
           <nav
             aria-label="Điều hướng hải trình"
-            className="flex shrink-0 items-center gap-3 sm:gap-9"
+            className="flex shrink-0 items-center gap-0.5 sm:gap-1"
           >
             {EXHIBITION_NAV.map((item) => {
               const active =
@@ -185,40 +240,52 @@ export function OceanNavigation() {
                   : pathname.startsWith(item.href);
 
               return (
-                <MagneticWrap key={item.href} maxPull={3.5}>
+                <MagneticWrap key={item.href} maxPull={2.5}>
                   <OceanLink
                     href={item.href}
-                    className={`group relative whitespace-nowrap pb-1 text-xs font-medium tracking-[0.04em] outline-none transition-colors focus:outline-none focus-visible:outline-none sm:text-[13px] sm:tracking-[0.06em] ${
+                    className={`relative whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium tracking-[0.03em] transition-colors duration-300 sm:px-3.5 sm:py-1.5 sm:text-[12.5px] ${
                       active
                         ? "text-ocean-ink"
                         : "text-ocean-ink-muted hover:text-ocean-ink"
                     }`}
                   >
-                    <span>{item.label}</span>
-                    {active ? (
-                      <motion.svg
-                        layoutId="ocean-nav-wave"
-                        viewBox="0 0 64 5"
-                        className="absolute -bottom-0.5 left-0 h-[4px] w-full overflow-visible"
-                        fill="none"
+                    {active && (
+                      <motion.span
+                        layoutId="ocean-nav-pill"
                         aria-hidden="true"
-                        transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                      >
-                        <path
-                          d="M0 2.5 Q 8 0.5, 16 2.5 T 32 2.5 T 48 2.5 T 64 2.5"
-                          stroke="var(--biome-accent)"
-                          strokeWidth="1.25"
-                          strokeLinecap="round"
-                        />
-                      </motion.svg>
-                    ) : (
-                      <HoverWaveUnderline />
+                        transition={{
+                          type: "spring",
+                          stiffness: 320,
+                          damping: 30,
+                        }}
+                        className={`absolute inset-0 rounded-full border ${
+                          isLightSurface
+                            ? "border-[#134e6f]/18 bg-[#134e6f]/[0.08]"
+                            : "border-white/16 bg-white/[0.10]"
+                        }`}
+                      />
                     )}
+                    <span className="relative z-10">{item.label}</span>
                   </OceanLink>
                 </MagneticWrap>
               );
             })}
           </nav>
+
+          {/* Subtle 1px Bottom Scroll Progress Hairline integrated into capsule rim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-6 right-6 h-[1.5px] overflow-hidden"
+          >
+            <div
+              className="h-full origin-left transition-transform duration-150 ease-out"
+              style={{
+                transform: `scaleX(${Math.max(0.02, p)})`,
+                backgroundColor: "var(--biome-accent)",
+                opacity: isLightSurface ? 0.55 : 0.72,
+              }}
+            />
+          </div>
         </div>
       </header>
 
@@ -282,7 +349,8 @@ export function OceanNavigation() {
                 >
                   {isHovered && (
                     <span className="whitespace-nowrap rounded bg-ocean-bg/90 px-1.5 py-0.5 font-mono text-[10px] text-ocean-ink backdrop-blur-sm">
-                      {stop.label} · {stop.depthMeters === 0 ? "0m" : `-${stop.depthMeters}m`}
+                      {stop.label} ·{" "}
+                      {stop.depthMeters === 0 ? "0m" : `-${stop.depthMeters}m`}
                     </span>
                   )}
                   <span

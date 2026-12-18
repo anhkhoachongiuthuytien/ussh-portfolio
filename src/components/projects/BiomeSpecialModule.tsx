@@ -17,30 +17,66 @@ import {
 gsap.registerPlugin(ScrollTrigger);
 
 /* ============================================================================
-   1. BÀI 1 (-80m Rạn San Hô Nông): Hover Coral-Branch SVG File Tree
+   1. BÀI 1 (-80m Rạn San Hô Nông): Scroll-Driven Coral-Branch SVG File Tree
+   Auto-advances through steps 01 -> 12 as the reader scrolls; hover still overrides.
    ============================================================================ */
 function Bai1CoralTree() {
-  const [activeStepIdx, setActiveStepIdx] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [scrollIdx, setScrollIdx] = useState(0);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        end: "bottom 28%",
+        scrub: true,
+        onUpdate: (self) => {
+          const idx = Math.min(
+            BAI1_STEPS.length - 1,
+            Math.max(0, Math.floor(self.progress * BAI1_STEPS.length))
+          );
+          setScrollIdx(idx);
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const activeStepIdx = hoverIdx ?? scrollIdx;
   const current = BAI1_STEPS[activeStepIdx];
 
   const branchStroke = (branch: string) =>
-    current.branch === branch ? "var(--biome-accent-secondary)" : "var(--biome-border-strong)";
+    current.branch === branch
+      ? "var(--biome-accent-secondary)"
+      : "var(--biome-border-strong)";
 
   const branchWidth = (branch: string) =>
     current.branch === branch ? 2.2 : 1.1;
 
   return (
-    <section aria-label="Cây thư mục nhánh san hô tương tác bằng rê chuột" className="py-6">
+    <section
+      ref={sectionRef}
+      onMouseLeave={() => setHoverIdx(null)}
+      aria-label="Cây thư mục nhánh san hô tự chạy theo nhịp cuộn"
+      className="py-6"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="font-mono text-[11px] tracking-[0.2em] text-ocean-accent">
-          RÊ CHUỘT QUA NHÁNH SAN HÔ HOẶC BƯỚC 01 → 12
+          CÂY THƯ MỤC 12 BƯỚC · TỰ CHẠY THEO NHỊP CUỘN
         </p>
-        <p className="font-mono text-xs text-ocean-ink-muted">
+        <p className="font-mono text-xs tabular-nums text-ocean-ink-muted">
           Bước {String(current.step).padStart(2, "0")} / 12
         </p>
       </div>
 
-      {/* Interactive Coral Branch SVG Diagram */}
+      {/* Coral Branch SVG Diagram */}
       <div className="mt-6 grid gap-8 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
           <svg
@@ -85,9 +121,9 @@ function Bai1CoralTree() {
               className="transition-all duration-300"
             />
 
-            {/* Interactive Hover Nodes */}
+            {/* Nodes (optional hover override) */}
             <g
-              onMouseEnter={() => setActiveStepIdx(1)}
+              onMouseEnter={() => setHoverIdx(1)}
               className="cursor-crosshair"
             >
               <circle
@@ -95,6 +131,7 @@ function Bai1CoralTree() {
                 cy="120"
                 r={current.branch === "root" ? 6 : 4}
                 fill="var(--biome-accent)"
+                className="transition-all duration-300"
               />
               <text
                 x="30"
@@ -106,7 +143,7 @@ function Bai1CoralTree() {
             </g>
 
             <g
-              onMouseEnter={() => setActiveStepIdx(2)}
+              onMouseEnter={() => setHoverIdx(2)}
               className="cursor-crosshair"
             >
               <circle
@@ -114,14 +151,19 @@ function Bai1CoralTree() {
                 cy="42"
                 r={current.branch === "tailieu" ? 6 : 4}
                 fill={branchStroke("tailieu")}
+                className="transition-all duration-300"
               />
-              <text x="426" y="46" className="fill-ocean-ink font-mono text-[12px]">
+              <text
+                x="426"
+                y="46"
+                className="fill-ocean-ink font-mono text-[12px]"
+              >
                 TaiLieu\
               </text>
             </g>
 
             <g
-              onMouseEnter={() => setActiveStepIdx(4)}
+              onMouseEnter={() => setHoverIdx(4)}
               className="cursor-crosshair"
             >
               <circle
@@ -129,14 +171,19 @@ function Bai1CoralTree() {
                 cy="95"
                 r={current.branch === "ghichu" ? 6 : 4}
                 fill={branchStroke("ghichu")}
+                className="transition-all duration-300"
               />
-              <text x="426" y="99" className="fill-ocean-ink font-mono text-[12px]">
+              <text
+                x="426"
+                y="99"
+                className="fill-ocean-ink font-mono text-[12px]"
+              >
                 GhiChuQuanTrong.txt
               </text>
             </g>
 
             <g
-              onMouseEnter={() => setActiveStepIdx(7)}
+              onMouseEnter={() => setHoverIdx(7)}
               className="cursor-crosshair"
             >
               <circle
@@ -144,14 +191,19 @@ function Bai1CoralTree() {
                 cy="148"
                 r={current.branch === "dichuyen" ? 6 : 4}
                 fill={branchStroke("dichuyen")}
+                className="transition-all duration-300"
               />
-              <text x="426" y="152" className="fill-ocean-ink font-mono text-[12px]">
+              <text
+                x="426"
+                y="152"
+                className="fill-ocean-ink font-mono text-[12px]"
+              >
                 DiChuyen.txt
               </text>
             </g>
 
             <g
-              onMouseEnter={() => setActiveStepIdx(9)}
+              onMouseEnter={() => setHoverIdx(9)}
               className="cursor-crosshair"
             >
               <circle
@@ -159,15 +211,20 @@ function Bai1CoralTree() {
                 cy="200"
                 r={current.branch === "recycle" ? 6 : 4}
                 fill={branchStroke("recycle")}
+                className="transition-all duration-300"
               />
-              <text x="426" y="204" className="fill-ocean-ink font-mono text-[12px]">
+              <text
+                x="426"
+                y="204"
+                className="fill-ocean-ink font-mono text-[12px]"
+              >
                 Recycle Bin ↔ Restore
               </text>
             </g>
           </svg>
         </div>
 
-        {/* Live Annotation Text (no card box) */}
+        {/* Live Annotation Text */}
         <div className="border-l border-ocean-border-strong pl-6 lg:col-span-5">
           <p className="font-mono text-xs text-ocean-secondary">
             THAO TÁC BƯỚC {String(current.step).padStart(2, "0")}
@@ -182,29 +239,33 @@ function Bai1CoralTree() {
         </div>
       </div>
 
-      {/* 12-Step Filament Hover Scrubber (Zero buttons — crisp readable ticks) */}
+      {/* 12-Step Progress Strip (auto-illuminates on scroll, hover overrides) */}
       <div className="mt-8 grid grid-cols-6 gap-2 border-t border-ocean-border pt-4 sm:grid-cols-12">
         {BAI1_STEPS.map((s, idx) => {
           const active = idx === activeStepIdx;
+          const passed = idx < activeStepIdx;
           return (
             <div
               key={s.step}
-              onMouseEnter={() => setActiveStepIdx(idx)}
-              onClick={() => setActiveStepIdx(idx)}
+              onMouseEnter={() => setHoverIdx(idx)}
               className="group cursor-crosshair py-1.5 text-center"
             >
               <span
-                className={`mx-auto mb-1.5 block transition-all ${
+                className={`mx-auto mb-1.5 block transition-all duration-300 ${
                   active
                     ? "h-0.5 w-full bg-ocean-secondary"
-                    : "h-px w-3/4 bg-ocean-border-strong group-hover:w-full group-hover:bg-ocean-accent"
+                    : passed
+                      ? "h-px w-full bg-ocean-accent/70"
+                      : "h-px w-3/4 bg-ocean-border-strong group-hover:w-full group-hover:bg-ocean-accent"
                 }`}
               />
               <span
                 className={`font-mono text-xs transition-colors ${
                   active
                     ? "font-semibold text-ocean-ink"
-                    : "text-ocean-ink-muted group-hover:text-ocean-ink"
+                    : passed
+                      ? "text-ocean-ink/75"
+                      : "text-ocean-ink-muted group-hover:text-ocean-ink"
                 }`}
               >
                 {String(s.step).padStart(2, "0")}
@@ -218,16 +279,53 @@ function Bai1CoralTree() {
 }
 
 /* ============================================================================
-   2. BÀI 2 (-180m Rừng Tảo Bẹ): Direct-Drag Light Filter Over 12 Kelp Bars
+   2. BÀI 2 (-180m Rừng Tảo Bẹ): Scroll-Gliding Light Filter Over 12 Kelp Bars
+   Threshold & highlighted source glide automatically on scroll; manual drag optional.
    ============================================================================ */
 function Bai2KelpFilter() {
+  const sectionRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [threshold, setThreshold] = useState(19); // default 19/25 spotlights all 6 Harvard sources
+  const manualOverrideRef = useRef(false);
+  const [threshold, setThreshold] = useState(19);
   const [dragging, setDragging] = useState(false);
   const [hoveredId, setHoveredId] = useState<number>(1);
 
   const minScore = 15;
   const maxScore = 25;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        end: "bottom 28%",
+        scrub: true,
+        onUpdate: (self) => {
+          if (manualOverrideRef.current) return;
+          const p = self.progress;
+          // Smoothly sweep threshold from 15/25 up to 22/25, then settle cleanly on 19/25 (the 6 Harvard sources)
+          const nextThreshold =
+            p < 0.72
+              ? Math.round(15 + (p / 0.72) * 7)
+              : Math.round(22 - ((p - 0.72) / 0.28) * 3);
+          setThreshold(nextThreshold);
+
+          // Automatically step focus across the 12 sources as you scroll
+          const srcIdx = Math.min(
+            BAI2_SOURCES.length - 1,
+            Math.max(0, Math.floor(p * BAI2_SOURCES.length))
+          );
+          setHoveredId(BAI2_SOURCES[srcIdx].id);
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const updateFromClientY = (clientY: number) => {
     const el = containerRef.current;
@@ -244,30 +342,34 @@ function Bai2KelpFilter() {
   const lineBottomPct = ((threshold - minScore) / (maxScore - minScore)) * 100;
 
   return (
-    <section aria-label="Thước lọc ánh sáng kéo trực tiếp 12 nguồn tài liệu" className="py-6">
+    <section
+      ref={sectionRef}
+      aria-label="Thước lọc ánh sáng tự chạy theo cuộn cho 12 nguồn tài liệu"
+      className="py-6"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] tracking-[0.2em] text-ocean-accent">
-            KÉO THANH ÁNH SÁNG LÊN / XUỐNG ĐỂ LỌC 12 NGUỒN (THANG 25 ĐIỂM)
+            THƯỚC LỌC 12 NGUỒN (THANG 25 ĐIỂM) · TỰ CHẠY THEO CUỘN
           </p>
           <p className="mt-1 text-sm text-ocean-ink-muted">
             Ngưỡng hiện tại:{" "}
-            <span className="font-mono font-semibold text-ocean-ink">
+            <span className="font-mono font-semibold tabular-nums text-ocean-ink">
               ≥ {threshold}/25
             </span>{" "}
             · Đạt chuẩn:{" "}
-            <span className="font-mono font-semibold text-ocean-accent">
+            <span className="font-mono font-semibold tabular-nums text-ocean-accent">
               {passingCount}/12 nguồn
             </span>{" "}
             (6 nguồn chuẩn Harvard bừng sáng ở mốc ≥ 19/25)
           </p>
         </div>
 
-        {/* Live hovered source readout */}
+        {/* Live active source readout */}
         <div className="text-left sm:text-right">
           <p className="text-sm font-semibold text-ocean-ink">
             {activeSource.title}{" "}
-            <span className="font-mono text-ocean-accent">
+            <span className="font-mono tabular-nums text-ocean-accent">
               · {activeSource.score}/25
             </span>
           </p>
@@ -277,10 +379,11 @@ function Bai2KelpFilter() {
         </div>
       </div>
 
-      {/* Interactive 12-Kelp Stalk Chart with Direct-Drag Horizontal Light Bar */}
+      {/* 12-Kelp Stalk Chart with Auto-Gliding (and optionally draggable) Horizontal Light Bar */}
       <div
         ref={containerRef}
         onPointerDown={(e) => {
+          manualOverrideRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           setDragging(true);
           updateFromClientY(e.clientY);
@@ -291,22 +394,18 @@ function Bai2KelpFilter() {
         onPointerUp={() => setDragging(false)}
         className="relative mt-8 h-64 w-full cursor-ns-resize select-none border-b border-ocean-border-strong pt-4"
       >
-        {/* Horizontal Draggable Sunlight Threshold Line with clear tactile drag grip */}
+        {/* Horizontal Sunlight Threshold Line */}
         <div
-          className="pointer-events-none absolute left-0 right-0 z-20 flex items-center transition-[bottom] duration-100"
+          className="pointer-events-none absolute left-0 right-0 z-20 flex items-center transition-[bottom] duration-200 ease-out"
           style={{ bottom: `${lineBottomPct}%` }}
         >
-          <span className="font-mono mr-2 inline-flex items-center gap-1 rounded-full border border-ocean-secondary/60 bg-ocean-bg px-2.5 py-0.5 text-[10px] font-semibold text-ocean-ink shadow-sm">
-            <span>↕</span>
+          <span className="font-mono mr-2 inline-flex items-center gap-1 rounded-full border border-ocean-secondary/60 bg-ocean-bg px-2.5 py-0.5 text-[10px] font-semibold tabular-nums text-ocean-ink shadow-sm">
             <span>{threshold}/25</span>
           </span>
-          <div className="h-[1.5px] flex-1 bg-ocean-secondary shadow-[0_0_12px_var(--biome-accent-secondary)]" />
-          <span className="ml-2 flex h-5 w-5 items-center justify-center rounded-full border border-ocean-secondary bg-ocean-bg font-mono text-[9px] text-ocean-ink">
-            ↕
-          </span>
+          <div className="h-[1.5px] flex-1 bg-ocean-secondary/90" />
         </div>
 
-        {/* 12 Vertical Kelp Score Fronds (Crisp readable scores even below threshold) */}
+        {/* 12 Vertical Kelp Score Fronds */}
         <div className="grid h-full grid-cols-12 items-end gap-2 px-1 sm:gap-4 sm:px-6">
           {BAI2_SOURCES.map((src) => {
             const pct = Math.max(
@@ -319,11 +418,17 @@ function Bai2KelpFilter() {
             return (
               <div
                 key={src.id}
-                onMouseEnter={() => setHoveredId(src.id)}
+                onMouseEnter={() => {
+                  manualOverrideRef.current = true;
+                  setHoveredId(src.id);
+                }}
+                onMouseLeave={() => {
+                  manualOverrideRef.current = false;
+                }}
                 className="relative flex h-full flex-col items-center justify-end"
               >
                 <span
-                  className={`font-mono mb-1.5 text-[11px] transition-opacity ${
+                  className={`font-mono mb-1.5 text-[11px] tabular-nums transition-opacity ${
                     passes || isHovered
                       ? "font-semibold text-ocean-ink opacity-100"
                       : "text-ocean-ink-muted opacity-80"
@@ -338,7 +443,13 @@ function Bai2KelpFilter() {
                     background: passes
                       ? "linear-gradient(180deg, var(--biome-accent-secondary) 0%, var(--biome-accent) 100%)"
                       : "oklch(0.56 0.032 168)",
-                    opacity: passes ? (isHovered ? 1 : 0.9) : isHovered ? 0.72 : 0.45,
+                    opacity: passes
+                      ? isHovered
+                        ? 1
+                        : 0.9
+                      : isHovered
+                        ? 0.72
+                        : 0.45,
                     transform: isHovered ? "scaleX(1.16)" : "scaleX(1)",
                   }}
                 />
@@ -363,18 +474,21 @@ function Bai2KelpFilter() {
         ))}
       </div>
 
-      {/* Complete 12-Source Index below (highlights passing sources, dims below threshold gracefully) */}
+      {/* Complete 12-Source Index below */}
       <div className="mt-5 grid gap-x-6 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
         {BAI2_SOURCES.map((s) => {
           const passes = s.score >= threshold;
+          const isFocus = s.id === hoveredId;
           return (
             <div
               key={s.id}
               onMouseEnter={() => setHoveredId(s.id)}
-              className={`flex cursor-crosshair items-baseline justify-between gap-2 border-b border-ocean-border/60 py-1 transition-opacity ${
-                passes
-                  ? "font-medium text-ocean-ink opacity-100"
-                  : "text-ocean-ink-muted opacity-65 hover:opacity-100"
+              className={`flex cursor-crosshair items-baseline justify-between gap-2 border-b border-ocean-border/60 py-1 transition-all duration-300 ${
+                isFocus
+                  ? "border-ocean-accent font-medium text-ocean-ink opacity-100"
+                  : passes
+                    ? "font-medium text-ocean-ink opacity-95"
+                    : "text-ocean-ink-muted opacity-55 hover:opacity-100"
               }`}
             >
               <span className="truncate">
@@ -383,7 +497,7 @@ function Bai2KelpFilter() {
                 </span>
                 {s.title}
               </span>
-              <span className="font-mono shrink-0 text-[11px]">
+              <span className="font-mono shrink-0 text-[11px] tabular-nums">
                 {s.score}/25
               </span>
             </div>
@@ -403,6 +517,11 @@ function Bai3PromptMorph() {
 
   useEffect(() => {
     if (!wrapRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTierIdx(2);
+      return;
+    }
+
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: wrapRef.current,
@@ -429,7 +548,7 @@ function Bai3PromptMorph() {
       <div className="sticky top-28 py-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="font-mono text-[11px] tracking-[0.22em] text-ocean-accent">
-            CUỘN ĐỂ QUAN SÁT PROMPT TIẾN HÓA · {current.tier} ({current.depth})
+            TIẾN HÓA PROMPT THEO NHỊP CUỘN · {current.tier} ({current.depth})
           </p>
           <div className="flex items-center gap-4 font-mono text-[11px]">
             {BAI3_TIERS.map((t, idx) => (
@@ -448,7 +567,7 @@ function Bai3PromptMorph() {
           </div>
         </div>
 
-        {/* Morphing Prompt Typography (blurry/sparse -> structured -> razor sharp underlined) */}
+        {/* Morphing Prompt Typography */}
         <div className="mt-8 border-l border-ocean-accent/60 pl-6 transition-all duration-500 sm:pl-9">
           <p
             className="font-editorial text-2xl leading-relaxed text-ocean-ink transition-all duration-500 sm:text-4xl"
@@ -474,7 +593,9 @@ function Bai3PromptMorph() {
               "Output format",
               "Self-checking",
             ].map((tech) => {
-              const active = (current.techniques as readonly string[]).includes(tech);
+              const active = (current.techniques as readonly string[]).includes(
+                tech
+              );
               return (
                 <span
                   key={tech}
@@ -497,6 +618,7 @@ function Bai3PromptMorph() {
 
 /* ============================================================================
    4. BÀI 4 (-750m Dòng Hải Lưu Hợp Lưu): Scroll-to-Horizontal 7-Day Stream
+   Desktop pins & glides horizontally on scroll; mobile auto-steps activeDayIdx on scroll.
    ============================================================================ */
 function Bai4HorizontalStream() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -504,13 +626,34 @@ function Bai4HorizontalStream() {
   const [activeDayIdx, setActiveDayIdx] = useState(0);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     if (reduced || !sectionRef.current || !trackRef.current) return;
-    if (window.innerWidth < 900) return;
 
     const ctx = gsap.context(() => {
+      if (window.innerWidth < 900) {
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: "top 75%",
+          end: "bottom 30%",
+          scrub: true,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              BAI4_TIMELINE.length - 1,
+              Math.floor(self.progress * BAI4_TIMELINE.length)
+            );
+            setActiveDayIdx(idx);
+          },
+        });
+        return;
+      }
+
       const track = trackRef.current!;
-      const distance = Math.max(0, track.scrollWidth - track.parentElement!.clientWidth);
+      const distance = Math.max(
+        0,
+        track.scrollWidth - track.parentElement!.clientWidth
+      );
       if (distance <= 20) return;
 
       gsap.to(track, {
@@ -548,14 +691,14 @@ function Bai4HorizontalStream() {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <p className="font-mono text-[11px] tracking-[0.2em] text-ocean-accent">
-          CUỘN ĐỂ TRÔI THEO DÒNG CHẢY 7 NGÀY · RÊ CHUỘT ĐỂ NỐI CÔNG CỤ NHÓM
+          DÒNG CHẢY HỢP TÁC 7 NGÀY · TỰ TRÔI THEO NHỊP CUỘN
         </p>
         <p className="font-mono text-xs text-ocean-secondary">
           {currentDay.day} · {currentDay.tools.join(" + ")}
         </p>
       </div>
 
-      {/* Horizontal Stream Track (driven by vertical scroll on desktop, swipeable on mobile) */}
+      {/* Horizontal Stream Track */}
       <div className="mt-8 overflow-x-auto pb-4 lg:overflow-hidden">
         <div
           ref={trackRef}
@@ -593,7 +736,7 @@ function Bai4HorizontalStream() {
         </div>
       </div>
 
-      {/* Connected Tool Strip (illuminates tools linked to hovered/scrolled day) */}
+      {/* Connected Tool Strip */}
       <div className="mt-4 flex flex-wrap items-center gap-6 border-t border-ocean-border pt-4">
         <span className="font-mono text-[10px] tracking-[0.18em] text-ocean-ink-muted">
           CÔNG CỤ ĐANG KẾT NỐI:
@@ -619,15 +762,45 @@ function Bai4HorizontalStream() {
 }
 
 /* ============================================================================
-   5. BÀI 5 (-1200m Vườn Sứa Phát Quang): Pointer-Lantern Creative Reveal
+   5. BÀI 5 (-1200m Vườn Sứa Phát Quang): Scroll-Sweeping Lantern Creative Reveal
+   Light sweeps smoothly across stages 01 -> 04 on scroll; pointer hover overrides.
    ============================================================================ */
 function Bai5PointerLantern() {
   const stripRef = useRef<HTMLDivElement>(null);
-  const [lantern, setLantern] = useState({ x: 25, y: 50, activeIdx: 0 });
+  const pointerActiveRef = useRef(false);
+  const [lantern, setLantern] = useState({ x: 14, y: 48, activeIdx: 0 });
+
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        end: "bottom 30%",
+        scrub: true,
+        onUpdate: (self) => {
+          if (pointerActiveRef.current) return;
+          const p = self.progress;
+          const x = 12 + p * 76;
+          const activeIdx = Math.min(
+            BAI5_STAGES.length - 1,
+            Math.max(0, Math.floor(p * BAI5_STAGES.length))
+          );
+          setLantern({ x, y: 46, activeIdx });
+        },
+      });
+    }, stripRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = stripRef.current;
     if (!el) return;
+    pointerActiveRef.current = true;
     const rect = el.getBoundingClientRect();
     const px = ((e.clientX - rect.left) / rect.width) * 100;
     const py = ((e.clientY - rect.top) / rect.height) * 100;
@@ -642,20 +815,23 @@ function Bai5PointerLantern() {
     <section
       ref={stripRef}
       onPointerMove={handleMove}
-      aria-label="Luồng sáng soi quy trình sáng tạo 4 chặng"
+      onPointerLeave={() => {
+        pointerActiveRef.current = false;
+      }}
+      aria-label="Luồng sáng tự quét 4 chặng sáng tạo Infographic theo nhịp cuộn"
       className="relative overflow-hidden border-y border-ocean-border py-10"
     >
-      {/* Soft Bioluminescent Pointer Lantern */}
+      {/* Soft Bioluminescent Sweep */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
-          background: `radial-gradient(360px circle at ${lantern.x}% ${lantern.y}%, oklch(0.75 0.092 200 / 0.16), transparent 72%)`,
+          background: `radial-gradient(360px circle at ${lantern.x}% ${lantern.y}%, oklch(0.75 0.092 200 / 0.14), transparent 72%)`,
         }}
       />
 
       <p className="relative z-10 font-mono text-[11px] tracking-[0.2em] text-ocean-accent">
-        DI CHUYỂN CON TRỎ NHƯ QUẦNG SÁNG ĐỂ SOI 4 CHẶNG SÁNG TẠO INFOGRAPHIC
+        QUY TRÌNH 4 CHẶNG SÁNG TẠO INFOGRAPHIC · TỰ QUÉT THEO NHỊP CUỘN
       </p>
 
       <div className="relative z-10 mt-7 grid gap-8 md:grid-cols-4">
@@ -664,11 +840,24 @@ function Bai5PointerLantern() {
           return (
             <div
               key={stage.step}
-              onMouseEnter={() => setLantern((prev) => ({ ...prev, activeIdx: idx }))}
-              className={`transition-all duration-500 ${
+              onMouseEnter={() => {
+                pointerActiveRef.current = true;
+                setLantern((prev) => ({ ...prev, activeIdx: idx }));
+              }}
+              className={`transition-all duration-400 ${
                 lit ? "opacity-100" : "opacity-45"
               }`}
             >
+              <div
+                aria-hidden="true"
+                className="mb-3 h-[1.5px] transition-all duration-400"
+                style={{
+                  width: lit ? "2.75rem" : "1.25rem",
+                  backgroundColor: lit
+                    ? "var(--biome-accent)"
+                    : "var(--biome-border-strong)",
+                }}
+              />
               <span className="font-mono text-xs text-ocean-secondary">
                 {stage.step}
               </span>
@@ -687,19 +876,44 @@ function Bai5PointerLantern() {
 }
 
 /* ============================================================================
-   6. BÀI 6 (-2400m Rãnh Vực Liêm Chính): Abyssal Spotlight + 7-Point Sonar Arc
+   6. BÀI 6 (-2400m Rãnh Vực Liêm Chính): Scroll-Driven 7-Principle Editorial Arc
+   Clean architectural arc (zero AI neon glow) that sweeps 01 -> 07 automatically on scroll.
    ============================================================================ */
 function Bai6SonarArc() {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [spot, setSpot] = useState({ x: 50, y: 50 });
+  const [scrollIdx, setScrollIdx] = useState(0);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        end: "bottom 28%",
+        scrub: true,
+        onUpdate: (self) => {
+          const idx = Math.min(
+            BAI6_PRINCIPLES.length - 1,
+            Math.max(0, Math.floor(self.progress * BAI6_PRINCIPLES.length))
+          );
+          setScrollIdx(idx);
+        },
+      });
+    }, wrapRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const activeIdx = hoverIdx ?? scrollIdx;
   const current = BAI6_PRINCIPLES[activeIdx];
 
-  // Compute 7 positions along a graceful sonar arc
   const arcPoints = BAI6_PRINCIPLES.map((p, idx) => {
     const t = idx / (BAI6_PRINCIPLES.length - 1);
-    const angle = Math.PI * (0.85 - t * 0.7); // sweeping upper arc
+    const angle = Math.PI * (0.85 - t * 0.7);
     const cx = 310 + Math.cos(angle) * 250;
     const cy = 265 - Math.sin(angle) * 195;
     return { ...p, cx, cy, idx };
@@ -708,30 +922,14 @@ function Bai6SonarArc() {
   return (
     <section
       ref={wrapRef}
-      onPointerMove={(e) => {
-        if (!wrapRef.current) return;
-        const r = wrapRef.current.getBoundingClientRect();
-        setSpot({
-          x: ((e.clientX - r.left) / r.width) * 100,
-          y: ((e.clientY - r.top) / r.height) * 100,
-        });
-      }}
-      aria-label="Vòng cung 7 điểm sáng liêm chính học thuật"
+      onMouseLeave={() => setHoverIdx(null)}
+      aria-label="Bảy nguyên tắc liêm chính học thuật tự chạy theo nhịp cuộn"
       className="relative overflow-hidden border-y border-ocean-border py-10"
     >
-      {/* Submersible Soft Abyssal Spotlight */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `radial-gradient(420px circle at ${spot.x}% ${spot.y}%, oklch(0.80 0.095 80 / 0.13), transparent 70%)`,
-        }}
-      />
-
       <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
         <div className="lg:col-span-7">
           <p className="font-mono text-[11px] tracking-[0.2em] text-ocean-accent">
-            RÊ CHUỘT CHẠM 7 ĐIỂM SÁNG TRÊN CÁNH CUNG SONAR · USSH · UEH · HMU
+            BỘ 07 NGUYÊN TẮC LIÊM CHÍNH · TỰ CHẠY THEO NHỊP CUỘN · USSH · UEH · HMU
           </p>
 
           <svg
@@ -739,20 +937,14 @@ function Bai6SonarArc() {
             className="mt-4 w-full overflow-visible"
             fill="none"
           >
-            {/* Subtle bathymetric sonar contour rings */}
+            {/* Clean architectural bathymetric arc (no neon glow slop) */}
             <path
               d="M 45 250 A 265 215 0 0 1 575 250"
               stroke="var(--biome-border)"
               strokeWidth="1"
-              strokeDasharray="3 6"
-            />
-            <path
-              d="M 95 250 A 215 170 0 0 1 525 250"
-              stroke="var(--biome-border)"
-              strokeWidth="0.8"
             />
 
-            {/* Connecting laser-thin filaments between points up to active node */}
+            {/* Crisp progressive arc chords up to active principle */}
             {arcPoints.slice(0, -1).map((pt, i) => {
               const next = arcPoints[i + 1];
               const lit = i < activeIdx;
@@ -764,50 +956,54 @@ function Bai6SonarArc() {
                   x2={next.cx}
                   y2={next.cy}
                   stroke={
-                    lit
-                      ? "var(--biome-accent)"
-                      : "var(--biome-border-strong)"
+                    lit ? "var(--biome-accent)" : "var(--biome-border-strong)"
                   }
-                  strokeWidth={lit ? 1.6 : 0.9}
+                  strokeWidth={lit ? 1.5 : 0.8}
+                  className="transition-colors duration-300"
                 />
               );
             })}
 
-            {/* 7 Interactive Bioluminescent Nodes */}
+            {/* 7 Crisp Numbered Waypoints */}
             {arcPoints.map((pt) => {
               const isActive = pt.idx === activeIdx;
+              const isPassed = pt.idx < activeIdx;
               return (
                 <g
                   key={pt.id}
-                  onMouseEnter={() => setActiveIdx(pt.idx)}
-                  onClick={() => setActiveIdx(pt.idx)}
+                  onMouseEnter={() => setHoverIdx(pt.idx)}
                   className="cursor-crosshair"
                 >
                   {isActive && (
                     <circle
                       cx={pt.cx}
                       cy={pt.cy}
-                      r="17"
-                      fill="var(--biome-accent)"
-                      opacity="0.18"
+                      r="11"
+                      stroke="var(--biome-accent)"
+                      strokeWidth="1"
+                      fill="none"
+                      opacity="0.7"
                     />
                   )}
                   <circle
                     cx={pt.cx}
                     cy={pt.cy}
-                    r={isActive ? 7 : 4.5}
+                    r={isActive ? 4.5 : 3}
                     fill={
-                      isActive
+                      isActive || isPassed
                         ? "var(--biome-accent)"
-                        : "var(--biome-accent-secondary)"
+                        : "var(--biome-border-strong)"
                     }
+                    className="transition-all duration-300"
                   />
                   <text
                     x={pt.cx}
-                    y={pt.cy - 15}
+                    y={pt.cy - 16}
                     textAnchor="middle"
-                    className={`font-mono text-[11px] ${
-                      isActive ? "fill-ocean-ink font-semibold" : "fill-ocean-ink-muted"
+                    className={`font-mono text-[11px] transition-colors ${
+                      isActive
+                        ? "fill-ocean-ink font-semibold"
+                        : "fill-ocean-ink-muted"
                     }`}
                   >
                     0{pt.id}
@@ -818,9 +1014,9 @@ function Bai6SonarArc() {
           </svg>
         </div>
 
-        {/* Live Principle Display beside the arc (NO popup, NO close button) */}
+        {/* Live Editorial Principle Readout */}
         <div className="border-l border-ocean-border-strong pl-6 lg:col-span-5">
-          <p className="font-mono text-xs text-ocean-accent">
+          <p className="font-mono text-xs tabular-nums text-ocean-accent">
             NGUYÊN TẮC 0{current.id} / 07 · NGÀNH NHÂN HỌC
           </p>
           <h3 className="font-editorial mt-2 text-2xl font-medium text-ocean-ink sm:text-3xl">
@@ -830,7 +1026,8 @@ function Bai6SonarArc() {
             {current.detail}
           </p>
           <p className="font-mono mt-5 text-[11px] text-ocean-ink-muted/75">
-            Tham chiếu: Khung AI USSH (01/10/2025) · QĐ 4002 UEH (18/12/2025) · HMU
+            Tham chiếu: Khung AI USSH (01/10/2025) · QĐ 4002 UEH (18/12/2025) ·
+            HMU
           </p>
         </div>
       </div>
@@ -839,12 +1036,44 @@ function Bai6SonarArc() {
 }
 
 /* ============================================================================
-   7. BÀI 7 (-3800m Miệng Phun Thủy Nhiệt): Draggable Discourse Split Curtain
+   7. BÀI 7 (-3800m Miệng Phun Thủy Nhiệt): Scroll-Gliding Discourse Split Curtain
+   Automatically sweeps across Tuổi Trẻ Online & Báo Nhân Dân on scroll; drag still optional.
    ============================================================================ */
 function Bai7DraggableCurtain() {
+  const sectionRef = useRef<HTMLElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
+  const userDraggedRef = useRef(false);
   const [splitPct, setSplitPct] = useState(50);
   const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 78%",
+        end: "bottom 25%",
+        scrub: true,
+        onUpdate: (self) => {
+          if (userDraggedRef.current) return;
+          const p = self.progress;
+          // Smooth sinusoidal glide: opens Tuổi Trẻ (72%) -> reveals Báo Nhân Dân (28%) -> balances at 50%
+          let nextPct: number;
+          if (p < 0.45) {
+            nextPct = 72 - (p / 0.45) * 44; // 72% -> 28%
+          } else {
+            nextPct = 28 + ((p - 0.45) / 0.55) * 22; // 28% -> 50%
+          }
+          setSplitPct(nextPct);
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const updateSplit = (clientX: number) => {
     const el = areaRef.current;
@@ -855,20 +1084,25 @@ function Bai7DraggableCurtain() {
   };
 
   return (
-    <section aria-label="Màn kéo ranh giới diễn ngôn Tuổi Trẻ vs Báo Nhân Dân" className="py-6">
+    <section
+      ref={sectionRef}
+      aria-label="Màn ranh giới diễn ngôn Tuổi Trẻ và Báo Nhân Dân tự mở theo nhịp cuộn"
+      className="py-6"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-[11px] tracking-[0.2em] text-ocean-accent">
-          KÉO VẠCH SÁNG SANG TRÁI / PHẢI ĐỂ ĐỐI CHIẾU HAI DIỄN NGÔN
+          ĐỐI CHIẾU HAI DIỄN NGÔN · TỰ MỞ THEO NHỊP CUỘN
         </p>
         <p className="font-mono text-[11px] text-ocean-ink-muted">
           {BAI7_DISCOURSE.eventMeta}
         </p>
       </div>
 
-      {/* Draggable Split Surface — 100% OPAQUE curtains + non-overlapping columns at every drag position */}
+      {/* Split Surface — auto-glides on scroll, optional drag override */}
       <div
         ref={areaRef}
         onPointerDown={(e) => {
+          userDraggedRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);
           setDragging(true);
           updateSplit(e.clientX);
@@ -905,7 +1139,7 @@ function Bai7DraggableCurtain() {
           </div>
         </div>
 
-        {/* Clipped Overlay (100% Opaque Warm Hydrothermal Slate — ZERO bleed-through): Tuổi Trẻ Online */}
+        {/* Clipped Overlay (100% Opaque Warm Hydrothermal Slate): Tuổi Trẻ Online */}
         <div
           className="absolute inset-0 flex items-center justify-start p-6 sm:p-10"
           style={{
@@ -932,14 +1166,14 @@ function Bai7DraggableCurtain() {
           </div>
         </div>
 
-        {/* Glowing Draggable Vertical Boundary Line */}
+        {/* Clean Vertical Boundary Line */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute bottom-0 top-0 z-20 flex flex-col items-center justify-center"
           style={{ left: `${splitPct}%`, transform: "translateX(-50%)" }}
         >
-          <div className="h-full w-[1.5px] bg-gradient-to-b from-[#e39660] via-white/90 to-[#66c2cf]" />
-          <span className="absolute flex h-9 w-9 items-center justify-center rounded-full border border-white/60 bg-[#081520] font-mono text-xs text-white shadow-lg">
+          <div className="h-full w-px bg-gradient-to-b from-[#e39660] via-white/80 to-[#66c2cf]" />
+          <span className="absolute flex h-8 w-8 items-center justify-center rounded-full border border-white/45 bg-[#081520]/90 font-mono text-[11px] text-white backdrop-blur-sm">
             ↔
           </span>
         </div>

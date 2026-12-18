@@ -1,12 +1,16 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   BIOMES,
   PROJECTS,
   REFLECTION_SECTIONS,
   STUDENT_PROFILE,
 } from "@/data/portfolio";
+
+gsap.registerPlugin(ScrollTrigger);
 import { useOcean } from "@/context/OceanContext";
 import { OceanLink } from "@/components/ocean/OceanLink";
 import { CompetenceAscensionMap } from "@/components/reflection/CompetenceAscensionMap";
@@ -55,13 +59,42 @@ export function ReflectionClient() {
   const { scrollProgress, liveDepthMeters } = useOcean();
   const [haloHovered, setHaloHovered] = useState(false);
   const [hoveredMilestone, setHoveredMilestone] = useState<string | null>(null);
+  const [scrollMilestone, setScrollMilestone] = useState<string | null>(null);
+  const milestoneSectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = milestoneSectionRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        end: "bottom 35%",
+        scrub: true,
+        onUpdate: (self) => {
+          const idx = Math.min(
+            PROJECTS.length - 1,
+            Math.max(0, Math.floor(self.progress * PROJECTS.length))
+          );
+          setScrollMilestone(PROJECTS[idx]?.slug ?? null);
+        },
+        onLeave: () => setScrollMilestone(null),
+        onLeaveBack: () => setScrollMilestone(null),
+      });
+    }, milestoneSectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const p = Math.min(1, Math.max(0, scrollProgress));
   const sunRayOpacity = 0.06 + p * 0.38;
   const deepWaterShift = p * 0.55;
 
-  const activeMilestoneObj = hoveredMilestone
-    ? PROJECTS.find((item) => item.slug === hoveredMilestone) ?? null
+  const activeMilestoneSlug = hoveredMilestone ?? scrollMilestone;
+  const activeMilestoneObj = activeMilestoneSlug
+    ? PROJECTS.find((item) => item.slug === activeMilestoneSlug) ?? null
     : null;
 
   const [sec1, sec2, sec3, sec4] = REFLECTION_SECTIONS;
@@ -351,9 +384,12 @@ export function ReflectionClient() {
         </section>
 
         {/* ==================================================================
-            7-DEPTH INTERACTIVE SYNTHESIS LOGBOOK (BIOME ACCENT + LIVE PREVIEW)
+            7-DEPTH SCROLL-DRIVEN SYNTHESIS LOGBOOK (AUTO-SWEEPS ON SCROLL)
            ================================================================== */}
-        <section className="mt-24 border-t border-white/20 pt-12">
+        <section
+          ref={milestoneSectionRef}
+          className="mt-24 border-t border-white/20 pt-12"
+        >
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-baseline">
             <p className="ocean-telemetry text-[#e5ba78]">
               BẢY DẤU MỐC ĐỘ SÂU ĐÃ ĐI QUA
@@ -361,14 +397,14 @@ export function ReflectionClient() {
             <p className="font-mono text-[11px] tracking-[0.12em] text-[#9ec7d8] transition-all duration-300">
               {activeMilestoneObj
                 ? `${activeMilestoneObj.zoneName} · ${activeMilestoneObj.tools.slice(0, 3).join(" · ")}`
-                : "Rê chuột vào từng dấu mốc để xem tầng biển & công cụ chính"}
+                : "Tầng biển & công cụ chính theo nhịp cuộn"}
             </p>
           </div>
 
           <div className="mt-6 grid gap-x-10 gap-y-2.5 sm:grid-cols-2">
             {PROJECTS.map((project) => {
-              const isActive = hoveredMilestone === project.slug;
-              const isDimmed = hoveredMilestone !== null && !isActive;
+              const isActive = activeMilestoneSlug === project.slug;
+              const isDimmed = activeMilestoneSlug !== null && !isActive;
               const biomeAccent = BIOMES[project.biomeId].threeColors.accent;
 
               return (
