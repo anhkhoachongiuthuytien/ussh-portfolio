@@ -34,6 +34,7 @@ export interface AureliaMedusaInstance {
   bellUniforms: {
     uTime: { value: number };
     uPhase: { value: number };
+    uAlarmPhase: { value: number };
     uRimColor: { value: THREE.Color };
     uCoreColor: { value: THREE.Color };
     uGlowBoost: { value: number };
@@ -138,6 +139,7 @@ export function createAureliaMedusa(options: {
   const bellUniforms = {
     uTime: { value: 0 },
     uPhase: { value: phase },
+    uAlarmPhase: { value: phase },
     uRimColor: {
       value: new THREE.Color(
         isAtolla ? "#d93b5c" : isLight ? "#327a92" : "#67c7d8"
@@ -212,6 +214,7 @@ export function createAureliaMedusa(options: {
 
       uniform float uTime;
       uniform float uPhase;
+      uniform float uAlarmPhase;
       uniform vec3  uRimColor;
       uniform vec3  uCoreColor;
       uniform float uGlowBoost;
@@ -245,7 +248,7 @@ export function createAureliaMedusa(options: {
         if (uIsAtolla > 0.5) {
           // Crown Jellyfish Atolla wyvillei: deep ruby dome + rotating electric-cyan burglar alarm ring!
           float crownRing = exp(-pow((vZenith - 0.62) * 14.0, 2.0));
-          float alarmSweep = pow(0.5 + 0.5 * cos(vAzimuth * 2.0 - uTime * (3.6 + uGlowBoost * 4.2)), 5.0);
+          float alarmSweep = pow(0.5 + 0.5 * cos(vAzimuth * 2.0 - uAlarmPhase), 5.0);
           float alarmPulse = crownRing * (0.45 + 0.55 * alarmSweep);
           vec3 rubyCore = vec3(0.72, 0.14, 0.28) * (0.65 + 0.5 * gonadRing);
           col = mix(rubyCore, uRimColor, fresnel * 0.7 + canalLine * canalMask * 0.5);
@@ -444,12 +447,20 @@ export function createAureliaMedusa(options: {
     strand.prev[0].copy(anchor);
 
     const dtSq = Math.min(0.0022, dt * dt);
+    const maxStep = 0.055;
     for (let i = 1; i < strand.count; i++) {
       const p = strand.pos[i];
       const pr = strand.prev[i];
-      const vx = (p.x - pr.x) * damping;
-      const vy = (p.y - pr.y) * damping;
-      const vz = (p.z - pr.z) * damping;
+      let vx = (p.x - pr.x) * damping;
+      let vy = (p.y - pr.y) * damping;
+      let vz = (p.z - pr.z) * damping;
+      const vLen = Math.hypot(vx, vy, vz);
+      if (vLen > maxStep) {
+        const s = maxStep / vLen;
+        vx *= s;
+        vy *= s;
+        vz *= s;
+      }
       pr.copy(p);
 
       const swayX = Math.sin(time * 0.9 + strand.anchorAzimuth + i * 0.42) * 1.15;
@@ -461,9 +472,12 @@ export function createAureliaMedusa(options: {
       if (pointerLocal) {
         tmpDiff.subVectors(p, pointerLocal);
         const distSq = tmpDiff.lengthSq();
-        if (distSq < 4.5 && distSq > 0.001) {
-          const push = (1.0 - distSq / 4.5) * 0.05;
-          p.addScaledVector(tmpDiff.normalize(), push);
+        if (distSq < 3.4 && distSq > 0.04) {
+          // Gentle damped silk deflection (updates both p and pr partially so Verlet never explodes!)
+          const push = (1.0 - distSq / 3.4) * 0.016;
+          tmpDiff.normalize();
+          p.addScaledVector(tmpDiff, push);
+          pr.addScaledVector(tmpDiff, push * 0.55);
         }
       }
     }
@@ -490,6 +504,8 @@ export function createAureliaMedusa(options: {
 
   let smoothGlow = 0;
   let baseOpacity = 1;
+  let livePhase = phase;
+  let alarmPhase = phase;
 
   const setOpacity = (alpha: number) => {
     baseOpacity = THREE.MathUtils.clamp(alpha, 0, 1);
@@ -500,6 +516,7 @@ export function createAureliaMedusa(options: {
   };
 
   const update = (time: number, dt: number, pointer3D: THREE.Vector3 | null) => {
+    const safeDt = Math.min(0.05, Math.max(0.001, dt));
     let targetGlow = 0;
     if (pointer3D) {
       const d = group.position.distanceTo(pointer3D);
@@ -510,9 +527,12 @@ export function createAureliaMedusa(options: {
     smoothGlow += (targetGlow - smoothGlow) * 0.08;
     bellUniforms.uGlowBoost.value = smoothGlow;
 
-    const livePhase = phase + time * speed;
+    // Monotonic phase integration: hovering gently quickens bell pulse & alarm ring with ZERO time-jump!
+    livePhase += safeDt * speed * (1.0 + smoothGlow * 0.28);
+    alarmPhase += safeDt * (3.6 + smoothGlow * 3.6);
     bellUniforms.uTime.value = time;
     bellUniforms.uPhase.value = livePhase;
+    bellUniforms.uAlarmPhase.value = alarmPhase;
 
     const propulsion = Math.sin(livePhase - 0.7);
     group.position.y =
@@ -520,6 +540,7 @@ export function createAureliaMedusa(options: {
     group.position.x = basePos.x + Math.cos(time * 0.26 + phase) * 0.55;
     group.rotation.z = Math.sin(time * 0.35 + phase) * 0.14;
     group.rotation.y = time * 0.08 + phase;
+    group.updateMatrixWorld();
 
     let pointerLocal: THREE.Vector3 | null = null;
     if (pointer3D) {

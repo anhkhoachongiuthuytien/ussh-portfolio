@@ -80,6 +80,8 @@ export function createCombJelly(options: {
   const uniforms = {
     uTime: { value: 0 },
     uPhase: { value: phase },
+    uCiliaPhase: { value: phase },
+    uSpectrumPhase: { value: phase },
     uOpacity: { value: 0.88 },
     uGlowBoost: { value: 0.0 },
   };
@@ -116,6 +118,8 @@ export function createCombJelly(options: {
 
       uniform float uTime;
       uniform float uPhase;
+      uniform float uCiliaPhase;
+      uniform float uSpectrumPhase;
       uniform float uOpacity;
       uniform float uGlowBoost;
 
@@ -137,8 +141,8 @@ export function createCombJelly(options: {
         float combCoord = fract(vUv.x * 8.0);
         float combLine = 1.0 - smoothstep(0.03, 0.12, abs(combCoord - 0.5));
         float rowEnvelope = smoothstep(0.08, 0.22, vUv.y) * (1.0 - smoothstep(0.84, 0.98, vUv.y));
-        float ciliaRipple = 0.65 + 0.35 * sin(vUv.y * 42.0 - uTime * (6.5 + uGlowBoost * 5.0) + uPhase);
-        vec3 rainbow = spectrum(vUv.y * 1.45 - uTime * (0.45 + uGlowBoost * 0.35) + floor(vUv.x * 8.0) * 0.08);
+        float ciliaRipple = 0.65 + 0.35 * sin(vUv.y * 42.0 - uCiliaPhase + uPhase);
+        vec3 rainbow = spectrum(vUv.y * 1.45 - uSpectrumPhase + floor(vUv.x * 8.0) * 0.08);
 
         vec3 glassTint = vec3(0.28, 0.68, 0.86);
         vec3 col = glassTint * (0.28 + fresnel * 0.82) + rainbow * combLine * rowEnvelope * ciliaRipple * (1.25 + uGlowBoost * 0.65);
@@ -153,6 +157,9 @@ export function createCombJelly(options: {
   group.add(mesh);
 
   let smoothGlow = 0;
+  let lastTime = 0;
+  let ciliaPhase = phase;
+  let spectrumPhase = phase;
 
   return {
     group,
@@ -162,6 +169,8 @@ export function createCombJelly(options: {
       group.visible = uniforms.uOpacity.value > 0.015;
     },
     update(time: number, pointer3D: THREE.Vector3 | null) {
+      const dt = lastTime > 0 ? Math.min(0.05, Math.max(0.001, time - lastTime)) : 0.016;
+      lastTime = time;
       uniforms.uTime.value = time;
       let targetGlow = 0;
       if (pointer3D) {
@@ -170,6 +179,12 @@ export function createCombJelly(options: {
       }
       smoothGlow += (targetGlow - smoothGlow) * 0.08;
       uniforms.uGlowBoost.value = smoothGlow;
+
+      // Monotonic phase integration prevents backward/forward strobing when hovering Comb Jelly
+      ciliaPhase += dt * (6.5 + smoothGlow * 4.2);
+      spectrumPhase += dt * (0.45 + smoothGlow * 0.32);
+      uniforms.uCiliaPhase.value = ciliaPhase;
+      uniforms.uSpectrumPhase.value = spectrumPhase;
 
       group.position.x = basePos.x + Math.sin(time * 0.32 + phase) * 1.4;
       group.position.y = basePos.y + Math.cos(time * 0.42 + phase) * 0.85;

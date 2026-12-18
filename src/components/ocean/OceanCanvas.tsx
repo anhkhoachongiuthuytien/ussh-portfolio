@@ -385,14 +385,10 @@ export function OceanCanvas() {
       }
 
       const isAscending = activeBiome === "ascent" || activeBiome === "atlas";
-      // Scroll velocity accelerates marine snow / rising bubbles smoothly, settling gently when idle
+      // Monotonic signed integration prevents sudden snow zips when reversing scroll direction!
       const velocityBoost = Math.min(4.2, Math.abs(sVel) * 0.14);
       const baseSnowSpeed = activeBiome === "ascent" ? 1.0 + ascentLight * 1.4 : 1.0;
-      snowClock += dt * (baseSnowSpeed + velocityBoost);
-      marineSnow.uniforms.uTime.value = snowClock;
-      marineSnow.uniforms.uCam.value.copy(camera.position);
-      // Fast downward scroll drives snow/bubbles upward relative to diver; gentle idle drift follows biome
-      const targetSnowDir =
+      const signedDir =
         Math.abs(sVel) > 1.2
           ? sVel > 0
             ? 1.0
@@ -400,8 +396,10 @@ export function OceanCanvas() {
           : isAscending
             ? 1.0
             : -1.0;
-      marineSnow.uniforms.uDirection.value +=
-        (targetSnowDir - marineSnow.uniforms.uDirection.value) * 0.08;
+      snowClock += dt * signedDir * (baseSnowSpeed + velocityBoost);
+      marineSnow.uniforms.uTime.value = snowClock;
+      marineSnow.uniforms.uCam.value.copy(camera.position);
+      marineSnow.uniforms.uDirection.value = 1.0;
       marineSnow.points.rotation.z +=
         (sVel * -0.005 - marineSnow.points.rotation.z) * 0.08;
       marineSnow.uniforms.uColor.value.lerp(

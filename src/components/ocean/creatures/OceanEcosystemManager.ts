@@ -1163,12 +1163,8 @@ export function createOceanEcosystemManager(
         const side = idx % 2 === 0 ? -1 : 1;
         j.basePos.x = side * hwJ * (idx < 2 ? 0.72 : 0.66);
         j.basePos.y = idx === 0 ? 2.5 : idx === 1 ? 2.2 : -3.4;
-        let boost = 1.0;
-        if (pointer3D) {
-          const d = j.group.position.distanceTo(pointer3D);
-          if (d < 7.5) boost = 1.0 + (1.0 - d / 7.5) * 0.75;
-        }
-        j.update(time * boost, dt, pointer3D);
+        // Pass continuous time directly (never time * boost!) so hovering/clicking NEVER teleports jellyfish!
+        j.update(time, dt, pointer3D);
       });
       for (const s of siphonophores) {
         s.update(time, pointer3D);
@@ -1258,7 +1254,9 @@ export function createOceanEcosystemManager(
       const jAlpha =
         THREE.MathUtils.smoothstep(p, 0.18, 0.30) *
         (1.0 - THREE.MathUtils.smoothstep(p, 0.56, 0.70));
-      ascentJellies.forEach((j) => {
+      const hwAscJ = halfWAtZ(-6.8, aspect);
+      ascentJellies.forEach((j, idx) => {
+        j.basePos.x = (idx === 0 ? -0.72 : 0.72) * hwAscJ;
         j.setOpacity(jAlpha);
         if (j.group.visible) {
           j.update(time, dt, pointer3D);
