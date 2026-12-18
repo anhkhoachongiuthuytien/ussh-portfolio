@@ -45,6 +45,8 @@ export const metadata: Metadata = {
   description: `Portfolio học phần ${STUDENT_PROFILE.courseName} của ${STUDENT_PROFILE.fullName} (MSV ${STUDENT_PROFILE.studentId}, ngành ${STUDENT_PROFILE.major}, ${STUDENT_PROFILE.university}).`,
 };
 
+const PREPAINT_BIOME_SCRIPT = `(function(){try{var p=window.location.pathname.replace(/^\\/ussh-portfolio/,'').replace(/\\/$/,'')||'/';var m={'/':'surface','/projects':'atlas','/projects/bai-1':'reef','/projects/bai-2':'kelp','/projects/bai-3':'twilight','/projects/bai-4':'current','/projects/bai-5':'aurelia','/projects/bai-6':'abyss','/projects/bai-7':'vent','/reflection':'ascent'};document.documentElement.dataset.biome=m[p]||'atlas';}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -57,6 +59,9 @@ export default function RootLayout({
       className={`${cormorant.variable} ${beVietnam.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREPAINT_BIOME_SCRIPT }} />
+      </head>
       <body className="min-h-screen antialiased selection:bg-ocean-accent/25 selection:text-ocean-ink">
         <OceanProvider>
           <OceanCanvas />
