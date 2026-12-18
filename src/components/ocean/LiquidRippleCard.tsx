@@ -37,32 +37,38 @@ export function LiquidRippleOverlay({
     if (!parent) return;
 
     let unmountTimer = 0;
+    let mountDelayTimer = 0;
     let lastDropAt = 0;
 
     const onEnter = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       window.clearTimeout(unmountTimer);
-      setHovered(true);
-      setMounted(true);
-      lastDropAt = performance.now();
-      if (instanceRef.current) {
-        instanceRef.current.drop(e.clientX, e.clientY, "client");
-      }
+      window.clearTimeout(mountDelayTimer);
+      // 130ms hover-intent avoids compiling WebGL shaders while swiftly scrolling across cards!
+      mountDelayTimer = window.setTimeout(() => {
+        setHovered(true);
+        setMounted(true);
+        lastDropAt = performance.now();
+        if (instanceRef.current) {
+          instanceRef.current.drop(e.clientX, e.clientY, "client");
+        }
+      }, 130);
     };
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch" || !instanceRef.current) return;
       const now = performance.now();
-      if (now - lastDropAt < 48) return;
+      if (now - lastDropAt < 56) return;
       lastDropAt = now;
       instanceRef.current.drop(e.clientX, e.clientY, "client");
     };
 
     const onLeave = () => {
+      window.clearTimeout(mountDelayTimer);
       setHovered(false);
       unmountTimer = window.setTimeout(() => {
         setMounted(false);
-      }, 650);
+      }, 550);
     };
 
     parent.addEventListener("pointerenter", onEnter, { passive: true });
@@ -70,6 +76,7 @@ export function LiquidRippleOverlay({
     parent.addEventListener("pointerleave", onLeave, { passive: true });
 
     return () => {
+      window.clearTimeout(mountDelayTimer);
       window.clearTimeout(unmountTimer);
       parent.removeEventListener("pointerenter", onEnter);
       parent.removeEventListener("pointermove", onMove);

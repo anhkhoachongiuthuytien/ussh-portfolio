@@ -14,10 +14,10 @@ const GPU_PIXEL_BUDGETS: Record<
   GpuClass,
   { minimum: number; initial: number; maximum: number }
 > = {
-  software: { minimum: 0.75, initial: 1.25, maximum: 1.7 },
-  integrated: { minimum: 0.85, initial: 2.1, maximum: 3.2 },
-  unknown: { minimum: 1.4, initial: 3.8, maximum: 5.6 },
-  discrete: { minimum: 2.0, initial: 5.5, maximum: 7.8 },
+  software: { minimum: 0.65, initial: 1.0, maximum: 1.35 },
+  integrated: { minimum: 0.75, initial: 1.55, maximum: 2.3 },
+  unknown: { minimum: 0.9, initial: 2.0, maximum: 3.1 },
+  discrete: { minimum: 1.4, initial: 3.6, maximum: 5.2 },
 };
 
 const SOFTWARE_RE = /basic render|llvmpipe|software|swiftshader|warp/i;

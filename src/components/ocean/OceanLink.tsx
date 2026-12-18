@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useRouter } from "next/navigation";
 import { useOcean } from "@/context/OceanContext";
 import { TransitionStyle } from "@/data/portfolio";
 import { assetPath } from "@/lib/assets";
@@ -21,10 +22,19 @@ export function OceanLink({
   capturePortal = false,
   portalImagePath,
   onClick,
+  onMouseEnter,
+  onFocus,
   children,
   ...rest
 }: OceanLinkProps) {
+  const router = useRouter();
   const { navigateWithTransition } = useOcean();
+
+  const handlePrefetch = () => {
+    if (href.startsWith("/")) {
+      router.prefetch(href);
+    }
+  };
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -59,7 +69,19 @@ export function OceanLink({
   };
 
   return (
-    <a href={assetPath(href)} onClick={handleClick} {...rest}>
+    <a
+      href={assetPath(href)}
+      onClick={handleClick}
+      onMouseEnter={(e) => {
+        handlePrefetch();
+        onMouseEnter?.(e);
+      }}
+      onFocus={(e) => {
+        handlePrefetch();
+        onFocus?.(e);
+      }}
+      {...rest}
+    >
       {children}
     </a>
   );

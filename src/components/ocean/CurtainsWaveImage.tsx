@@ -197,6 +197,8 @@ export function CurtainsWaveImage({
         ref={imgRef}
         src={assetPath(src)}
         alt={alt}
+        loading="lazy"
+        decoding="async"
         className={`h-full w-full object-cover object-center will-change-transform ${imgClassName}`}
       />
       <LiquidRippleOverlay
