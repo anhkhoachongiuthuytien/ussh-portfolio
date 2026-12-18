@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BIOMES, STUDENT_PROFILE } from "@/data/portfolio";
+import { STUDENT_PROFILE } from "@/data/portfolio";
 import { useOcean } from "@/context/OceanContext";
 import { BlurRevealText } from "@/components/motion/OceanPrimitives";
 import { OceanDiveProfile } from "@/components/home/OceanDiveProfile";
@@ -149,8 +149,6 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
         "perspective(900px) rotateX(0deg) rotateY(0deg)";
     }
   };
-
-  const activeChapter = PROFILE_CHAPTERS[activeChapterIdx] ?? PROFILE_CHAPTERS[0];
 
   return (
     <div ref={rootRef} className="relative overflow-x-clip">
@@ -365,25 +363,54 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                   </div>
                 </div>
 
-                {/* Compact Telemetry Specs Footer */}
-                <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ocean-border pt-3.5 font-mono text-[10px]">
-                  <div>
-                    <dt className="tracking-[0.14em] text-ocean-ink-muted/75">
-                      CHƯƠNG ĐANG XEM
-                    </dt>
-                    <dd className="mt-0.5 font-sans text-xs font-medium text-ocean-ink">
-                      {activeChapter.fullTitle}
-                    </dd>
-                  </div>
-                  <div className="text-right">
-                    <dt className="tracking-[0.14em] text-ocean-ink-muted/75">
-                      ĐỊA ĐIỂM
-                    </dt>
-                    <dd className="mt-0.5 font-sans text-xs font-medium text-ocean-ink">
-                      USSH – ĐHQGHN
-                    </dd>
-                  </div>
-                </dl>
+                {/* Explicit Labeled Personal Information Dossier matching official student profile */}
+                <div className="mt-4 border-t border-ocean-border pt-3.5">
+                  <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-ocean-accent">
+                    THÔNG TIN CÁ NHÂN
+                  </p>
+                  <dl className="mt-2.5 space-y-2 text-xs leading-snug">
+                    <div className="flex items-baseline justify-between gap-2 border-b border-ocean-border/60 pb-1.5">
+                      <dt className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-ocean-ink-muted">
+                        Họ tên
+                      </dt>
+                      <dd className="text-right font-medium text-ocean-ink">
+                        {STUDENT_PROFILE.fullName}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2 border-b border-ocean-border/60 pb-1.5">
+                      <dt className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-ocean-ink-muted">
+                        Mã sinh viên
+                      </dt>
+                      <dd className="text-right font-mono font-medium tabular-nums text-ocean-ink">
+                        {STUDENT_PROFILE.studentId}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-3 border-b border-ocean-border/60 pb-1.5">
+                      <dt className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-ocean-ink-muted">
+                        Trường
+                      </dt>
+                      <dd className="text-right font-medium text-ocean-ink">
+                        Trường Đại học Khoa học Xã hội và Nhân văn
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2 border-b border-ocean-border/60 pb-1.5">
+                      <dt className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-ocean-ink-muted">
+                        Ngành học
+                      </dt>
+                      <dd className="text-right font-medium text-ocean-ink">
+                        {STUDENT_PROFILE.major}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <dt className="shrink-0 font-mono text-[10px] tracking-[0.1em] text-ocean-ink-muted">
+                        Lớp học
+                      </dt>
+                      <dd className="text-right font-mono font-medium text-ocean-ink">
+                        {STUDENT_PROFILE.className}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
 
                 {/* Minimal chapter anchor ticks */}
                 <div className="mt-4 hidden space-y-1.5 border-t border-ocean-border pt-3.5 lg:block">
