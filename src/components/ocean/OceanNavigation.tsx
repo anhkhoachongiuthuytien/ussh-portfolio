@@ -9,6 +9,7 @@ import { OceanLink } from "./OceanLink";
 import {
   HoverWaveUnderline,
   MagneticWrap,
+  SmoothRollingNumber,
 } from "@/components/typography/KineticTypography";
 import { assetPath } from "@/lib/assets";
 
@@ -229,10 +230,19 @@ export function OceanNavigation() {
       >
         <div className="text-right font-mono leading-tight">
           <p className="text-[11px] font-medium tabular-nums text-ocean-ink">
-            {safeDepth === 0 ? "0m" : `-${safeDepth}m`}
+            <SmoothRollingNumber
+              value={safeDepth}
+              prefix="-"
+              suffix="m"
+              zeroText="0m"
+            />
           </p>
           <p className="text-[9px] tabular-nums text-ocean-ink-muted">
-            {pressureAtm} atm
+            <SmoothRollingNumber
+              value={Number(pressureAtm)}
+              decimals={1}
+              suffix=" atm"
+            />
           </p>
         </div>
 

@@ -25,6 +25,13 @@ import {
  * - Centered Serif Italic Quote with oversized hairline quotation mark & Interactive Pointer Light Sweep
  * - 7-Depth Index with Kinetic Hover Shift (+8px glide, accent numeral illumination, sibling dimming)
  */
+const REFLECTION_MARGINALIA = [
+  { tag: "BÀI 1 → BÀI 7", meta: "A/P/M/C/T · 25 ĐIỂM" },
+  { tag: "NHÂN HỌC · K70-NH", meta: "SA PA · QUẢNG NGÃI" },
+  { tag: "LIÊM CHÍNH SỐ", meta: "7 NGUYÊN TẮC AI" },
+  { tag: "HƯỚNG TỚI 0M", meta: "MSV 25031116 · USSH" },
+] as const;
+
 export function ReflectionClient() {
   const { scrollProgress, liveDepthMeters } = useOcean();
   const [haloHovered, setHaloHovered] = useState(false);
@@ -73,7 +80,7 @@ export function ReflectionClient() {
         }}
       />
 
-      <div className="relative z-20 mx-auto max-w-4xl px-6 pb-24 pt-28 text-[#eef6fa] sm:px-10 sm:pt-36">
+      <div className="relative z-20 mx-auto max-w-5xl px-6 pb-24 pt-28 text-[#eef6fa] sm:px-10 sm:pt-36">
         {/* Opening Depth Ascension Header */}
         <header>
           <p className="ocean-telemetry text-[#e5ba78]">
@@ -94,37 +101,59 @@ export function ReflectionClient() {
           </p>
         </header>
 
-        {/* Continuous Borderless Editorial Essay (Drop Cap on first section + Scroll-Scrubbed Highlight) */}
+        {/* Continuous Borderless Editorial Essay (JetBrains Mono Marginalia + Drop Cap + Scroll-Scrubbed Highlight) */}
         <div className="mt-20 space-y-20">
           {REFLECTION_SECTIONS.map((sec, idx) => {
             const words = sec.title.split(" ");
             const lead = words.slice(0, 3).join(" ");
             const rest = words.slice(3).join(" ");
+            const margin = REFLECTION_MARGINALIA[idx];
 
             return (
               <article key={sec.id} className="space-y-4">
-                <p className="ocean-telemetry text-[#7ed6e3]">
-                  0{idx + 1} · {sec.depthTag}
-                </p>
+                <div className="grid gap-6 lg:grid-cols-12 lg:gap-10">
+                  {/* Left JetBrains Mono Marginalia Column */}
+                  <aside
+                    aria-label={`Chú thích rìa mục 0${idx + 1}`}
+                    className="space-y-1.5 border-l border-white/18 pl-3.5 lg:col-span-3 lg:border-l-0 lg:border-t lg:border-white/15 lg:pl-0 lg:pt-3"
+                  >
+                    <p className="ocean-telemetry text-[#7ed6e3]">
+                      0{idx + 1} / 04 · {sec.depthTag}
+                    </p>
+                    {margin && (
+                      <>
+                        <p className="font-mono text-[10.5px] tracking-[0.14em] text-[#e5ba78]">
+                          {margin.tag}
+                        </p>
+                        <p className="font-mono text-[10px] tracking-[0.14em] text-[#9ec7d8]/80">
+                          {margin.meta}
+                        </p>
+                      </>
+                    )}
+                  </aside>
 
-                <h2 className="font-editorial text-3xl font-normal leading-[1.22] text-[#f4f9fc] sm:text-[2.5rem]">
-                  <span className="italic">{lead}</span>
-                  {rest ? (
-                    <>
-                      {" "}
-                      <span className="font-medium">{rest}</span>
-                    </>
-                  ) : null}
-                </h2>
+                  {/* Right Primary Reading Corridor (58ch-64ch) */}
+                  <div className="space-y-4 lg:col-span-9">
+                    <h2 className="font-editorial text-3xl font-normal leading-[1.22] text-[#f4f9fc] sm:text-[2.5rem]">
+                      <span className="italic">{lead}</span>
+                      {rest ? (
+                        <>
+                          {" "}
+                          <span className="font-medium">{rest}</span>
+                        </>
+                      ) : null}
+                    </h2>
 
-                <ScrollSentenceHighlight
-                  text={sec.body}
-                  dropCap={idx === 0}
-                  className="text-[#d8eaf4]"
-                />
+                    <ScrollSentenceHighlight
+                      text={sec.body}
+                      dropCap={idx === 0}
+                      className="text-[#d8eaf4]"
+                    />
+                  </div>
+                </div>
 
                 {idx === 1 && (
-                  <div className="py-10 sm:-mx-8 lg:-mx-20">
+                  <div className="py-10 sm:-mx-4 lg:-mx-12">
                     <CurtainsWaveImage
                       src={BIOMES.ascent.imagePath}
                       alt="Ánh bình minh xuyên mặt biển từ dưới nước nhìn lên"
@@ -174,7 +203,7 @@ export function ReflectionClient() {
                     isActive
                       ? "translate-x-2 text-white"
                       : isDimmed
-                        ? "border-white/12 text-[#d8eaf4] opacity-40"
+                        ? "border-white/12 text-[#d8eaf4] opacity-45"
                         : "border-white/15 text-[#e8f4fa]"
                   }`}
                   style={

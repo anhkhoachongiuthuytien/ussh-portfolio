@@ -68,6 +68,69 @@ export function BuoyancyHeadline({
 }
 
 /* ============================================================================
+   1B. BUOYANCY LINE REVEAL (Staggered 2-Line Editorial Hero on `/` & `/projects`)
+   - Each line rises smoothly from below mask (105% -> 0%, power3.out, stagger 0.08s, once: true)
+   - Uses `.vn-line-mask` (padding-block: 0.16em) so Vietnamese accents are NEVER clipped
+   ============================================================================ */
+export interface BuoyancyLineItem {
+  text: string;
+  italic?: boolean;
+  className?: string;
+}
+
+export function BuoyancyLineReveal({
+  lines,
+  className = "",
+  causticSheen = false,
+}: {
+  lines: BuoyancyLineItem[];
+  className?: string;
+  causticSheen?: false | "light" | "dark";
+}) {
+  const fullLabel = useMemo(() => lines.map((l) => l.text).join(" "), [lines]);
+  const sheenClass =
+    causticSheen === "light"
+      ? "caustic-sheen-text"
+      : causticSheen === "dark"
+        ? "caustic-sheen-text-dark"
+        : "";
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <h1
+        className={`font-editorial leading-[1.18] ${className}`}
+        aria-label={fullLabel}
+      >
+        <span className="sr-only">{fullLabel}</span>
+        {lines.map((line, idx) => (
+          <span
+            key={`${line.text}-${idx}`}
+            className={`vn-line-mask ${line.className ?? ""}`}
+            aria-hidden="true"
+          >
+            <motion.span
+              className={`inline-block will-change-transform ${
+                line.italic ? "italic" : "font-medium"
+              } ${sheenClass}`}
+              initial={{ y: "105%", opacity: 0.01 }}
+              whileInView={{ y: "0%", opacity: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{
+                duration: 0.84,
+                delay: 0.06 + idx * 0.08,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              {line.text}
+            </motion.span>
+          </span>
+        ))}
+      </h1>
+    </MotionConfig>
+  );
+}
+
+/* ============================================================================
    2. TELEMETRY CHARACTER DECODE (Home `/` Oceanographic Instrument Eyebrow)
    - Decodes gently over 0.6s ONCE on initial mount; tabular-nums avoids shift
    - Instant full text under prefers-reduced-motion
@@ -155,7 +218,7 @@ export function ScrollReadingParagraph({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { opacity: 0.28 },
+        { opacity: 0.3 },
         {
           opacity: 1,
           ease: "none",
@@ -250,6 +313,62 @@ export function TabularRollingCounter({
   );
 }
 
+/** Smoothly rolling live telemetry number (for depth meters & atm pressure, zero horizontal jitter) */
+export function SmoothRollingNumber({
+  value,
+  decimals = 0,
+  prefix = "",
+  suffix = "",
+  zeroText,
+  className = "",
+}: {
+  value: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  zeroText?: string;
+  className?: string;
+}) {
+  const [shown, setShown] = useState(value);
+  const currentRef = useRef(value);
+
+  useEffect(() => {
+    if (prefersReducedMotion()) {
+      currentRef.current = value;
+      setShown(value);
+      return;
+    }
+
+    let rafId = 0;
+    const step = () => {
+      const diff = value - currentRef.current;
+      if (Math.abs(diff) < (decimals > 0 ? 0.04 : 0.45)) {
+        currentRef.current = value;
+        setShown(value);
+        return;
+      }
+      currentRef.current += diff * 0.22;
+      setShown(currentRef.current);
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [value, decimals]);
+
+  const rounded = decimals > 0 ? Number(shown.toFixed(decimals)) : Math.round(shown);
+  if (zeroText && rounded === 0) {
+    return <span className={`tabular-nums ${className}`}>{zeroText}</span>;
+  }
+
+  return (
+    <span className={`tabular-nums ${className}`}>
+      {prefix}
+      {decimals > 0 ? rounded.toFixed(decimals) : rounded}
+      {suffix}
+    </span>
+  );
+}
+
 /* ============================================================================
    5. INTERACTIVE GHOST DEPTH NUMERAL (`/projects` Parallax Outlined Numerals)
    - Hairline stroke (`-webkit-text-stroke: 1px`, opacity 0.11 default)
@@ -297,7 +416,7 @@ export function InteractiveGhostDepth({
     <span
       ref={wrapRef}
       aria-hidden="true"
-      className={`ocean-ghost-numeral pointer-events-none absolute -top-12 z-0 text-[clamp(5.25rem,13vw,10.5rem)] transition-[opacity,color,transform] duration-700 ease-out sm:-top-16 ${
+      className={`ocean-ghost-numeral pointer-events-none absolute -top-12 z-0 text-[clamp(5.5rem,13vw,11rem)] transition-[opacity,color,transform] duration-700 ease-out sm:-top-16 ${
         alignRight ? "right-0 sm:right-2" : "left-0 sm:left-2"
       }`}
       style={{
@@ -305,7 +424,7 @@ export function InteractiveGhostDepth({
         WebkitTextStrokeColor: isFocused
           ? "var(--biome-accent)"
           : "color-mix(in oklab, var(--biome-ink) 75%, transparent)",
-        opacity: isFocused ? 0.52 : 0.11,
+        opacity: isFocused ? 0.48 : 0.11,
         transform: isFocused
           ? `translate3d(${pointerOffset.x.toFixed(1)}px, ${pointerOffset.y.toFixed(1)}px, 0)`
           : "translate3d(0px, 0px, 0)",
@@ -388,7 +507,7 @@ export function ScrollSentenceHighlight({
     const ctx = gsap.context(() => {
       gsap.fromTo(
         spans,
-        { opacity: 0.32 },
+        { opacity: 0.3 },
         {
           opacity: 1,
           stagger: 0.18,
@@ -475,7 +594,7 @@ export function InteractiveQuoteSweep({
       />
 
       <blockquote
-        className="font-editorial relative z-10 mx-auto max-w-4xl px-2 text-[clamp(2.1rem,4.4vw,3.8rem)] italic font-normal leading-[1.24] text-[#f7fbfe]"
+        className="font-editorial relative z-10 mx-auto max-w-4xl px-2 py-[0.14em] text-[clamp(2.1rem,4.4vw,3.8rem)] italic font-normal leading-[1.22] text-[#f7fbfe]"
         style={
           spot.active
             ? {
@@ -484,7 +603,7 @@ export function InteractiveQuoteSweep({
             : undefined
         }
       >
-        “{quote}”
+        <span className="caustic-sheen-text-dark">“{quote}”</span>
       </blockquote>
 
       <p className="ocean-telemetry relative z-10 mt-6 text-[#b8d4e3]">

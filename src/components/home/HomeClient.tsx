@@ -10,7 +10,7 @@ import { CurtainsWaveImage } from "@/components/ocean/CurtainsWaveImage";
 import { LiquidRippleOverlay } from "@/components/ocean/LiquidRippleCard";
 import { OceanLink } from "@/components/ocean/OceanLink";
 import {
-  BuoyancyHeadline,
+  BuoyancyLineReveal,
   HoverWaveUnderline,
   MagneticWrap,
   ScrollReadingParagraph,
@@ -172,10 +172,18 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
             className="text-ocean-accent"
           />
 
-          {/* Buoyancy Word-by-Word Reveal + Caustic Light Sheen */}
-          <BuoyancyHeadline
-            text={STUDENT_PROFILE.fullName}
-            className="mt-4 text-[clamp(3.15rem,7.2vw,6.75rem)] font-normal text-ocean-ink"
+          {/* Hero Staggered 2-Line Display (Italic + Upright) + Buoyancy Line Reveal + Caustic Sheen */}
+          <BuoyancyLineReveal
+            causticSheen="light"
+            className="mt-4 text-[clamp(3rem,6.8vw,6.4rem)] font-normal text-ocean-ink"
+            lines={[
+              { text: "Nguyễn", italic: true },
+              {
+                text: "Ánh Hồng",
+                italic: false,
+                className: "pl-6 sm:pl-14 lg:pl-24",
+              },
+            ]}
           />
 
           <div className="mt-6 flex max-w-2xl items-center gap-3 text-[15px] leading-relaxed tracking-[0.02em] text-ocean-ink-muted sm:text-base">

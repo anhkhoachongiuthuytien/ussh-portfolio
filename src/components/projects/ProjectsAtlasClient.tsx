@@ -6,6 +6,7 @@ import { useOcean } from "@/context/OceanContext";
 import { OceanLink } from "@/components/ocean/OceanLink";
 import { CurtainsWaveImage } from "@/components/ocean/CurtainsWaveImage";
 import {
+  BuoyancyLineReveal,
   HoverWaveUnderline,
   InteractiveGhostDepth,
   MagneticWrap,
@@ -171,12 +172,17 @@ export function ProjectsAtlasClient() {
           -80M → -3800M · TRẠM LẶN HẢI LƯU
         </p>
 
-        <h1 className="font-editorial mt-4 text-[clamp(3rem,7vw,6.2rem)] font-normal leading-[1.18] text-ocean-ink">
-          <span className="block italic text-ocean-ink/95">Hải trình</span>
-          <span className="mt-1 block pl-6 font-medium sm:pl-16 lg:pl-28">
-            7 tầng độ sâu
-          </span>
-        </h1>
+        <BuoyancyLineReveal
+          className="mt-4 text-[clamp(3rem,6.8vw,6.4rem)] font-normal text-ocean-ink"
+          lines={[
+            { text: "Hải trình", italic: true, className: "text-ocean-ink/95" },
+            {
+              text: "7 tầng độ sâu",
+              italic: false,
+              className: "mt-1 pl-6 sm:pl-16 lg:pl-28",
+            },
+          ]}
+        />
 
         <p className="ocean-body mt-6 text-ocean-ink-muted sm:pl-16 lg:pl-28">
           Bảy bài tập học phần trình bày theo bảy nhịp kiến trúc đại dương khác
@@ -303,8 +309,9 @@ export function ProjectsAtlasClient() {
                     01 / 07 · {p1.depthLabel} · {p1.zoneName}
                   </p>
 
-                  <h2 className="font-editorial mt-3 text-[clamp(2.15rem,4.4vw,3.6rem)] font-normal leading-[1.16] text-white transition-colors duration-300 group-hover:text-[#ecfbfe]">
-                    {p1.title}
+                  <h2 className="font-editorial mt-3 text-[clamp(2.15rem,4.4vw,3.6rem)] font-normal leading-[1.18] text-white transition-colors duration-300 group-hover:text-[#ecfbfe]">
+                    <span className="italic">Máy tính</span>{" "}
+                    <span className="font-medium">và các thiết bị ngoại vi</span>
                   </h2>
 
                   <p className="mt-3 text-[15.5px] leading-[1.7] text-[#d3e6ef]">
@@ -407,8 +414,9 @@ export function ProjectsAtlasClient() {
 
                 {/* Editorial museum caption below vertical poster */}
                 <div className="mt-6 pr-2">
-                  <h2 className="font-editorial text-3xl font-normal leading-[1.18] text-white transition-colors duration-300 group-hover:text-[#d9f7ee] sm:text-[2.35rem]">
-                    {p2.title}
+                  <h2 className="font-editorial text-3xl font-normal leading-[1.2] text-white transition-colors duration-300 group-hover:text-[#d9f7ee] sm:text-[2.35rem]">
+                    <span className="italic">Khai thác</span>{" "}
+                    <span className="font-medium">dữ liệu và thông tin</span>
                   </h2>
                   <p className="mt-3 text-[15.5px] leading-[1.7] text-[#c7ddd8]">
                     {p2.subtitle}
@@ -474,8 +482,9 @@ export function ProjectsAtlasClient() {
                     </p>
                   </div>
 
-                  <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.18] text-white transition-colors duration-300 group-hover:text-[#e4f7fc] sm:text-[2.65rem]">
-                    {p3.title}
+                  <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-white transition-colors duration-300 group-hover:text-[#e4f7fc] sm:text-[2.65rem]">
+                    <span className="italic">Tổng quan</span>{" "}
+                    <span className="font-medium">về trí tuệ nhân tạo</span>
                   </h2>
 
                   <p className="mt-3 max-w-xl text-[15.5px] leading-[1.7] text-[#cbe0ec]">
@@ -548,8 +557,9 @@ export function ProjectsAtlasClient() {
                   <p className="ocean-telemetry text-[#6ec4d2]">
                     04 / 07 · {p4.depthLabel} · {p4.zoneName}
                   </p>
-                  <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.18] text-white sm:text-[2.85rem]">
-                    {p4.title}
+                  <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-white sm:text-[2.85rem]">
+                    <span className="italic">Giao tiếp</span>{" "}
+                    <span className="font-medium">và hợp tác trong môi trường số</span>
                   </h2>
                   <p className="mt-3 text-[15.5px] leading-[1.7] text-[#cfe2ee]">
                     {p4.subtitle}
@@ -861,8 +871,9 @@ export function ProjectsAtlasClient() {
                   06 / 07 · {p6.depthLabel} · {p6.zoneName}
                 </p>
 
-                <h2 className="font-editorial mt-4 text-[clamp(2.1rem,4.3vw,3.45rem)] font-normal leading-[1.18] text-white">
-                  {p6.title}
+                <h2 className="font-editorial mt-4 text-[clamp(2.1rem,4.3vw,3.45rem)] font-normal leading-[1.2] text-white">
+                  <span className="italic">An toàn</span>{" "}
+                  <span className="font-medium">và liêm chính học thuật trong môi trường số</span>
                 </h2>
 
                 <p className="mx-auto mt-4 max-w-xl text-[15.5px] leading-[1.72] text-[#d0e1ec]">
@@ -948,8 +959,9 @@ export function ProjectsAtlasClient() {
                   <p className="ocean-telemetry text-[#e7a06c]">
                     07 / 07 · {p7.depthLabel} · {p7.zoneName} · BONUS
                   </p>
-                  <h2 className="font-editorial mt-2.5 text-3xl font-normal leading-[1.18] text-white sm:text-[2.75rem]">
-                    {p7.title}
+                  <h2 className="font-editorial mt-2.5 text-3xl font-normal leading-[1.2] text-white sm:text-[2.75rem]">
+                    <span className="italic">AI trong</span>{" "}
+                    <span className="font-medium">Khoa học Xã hội và Nhân văn</span>
                   </h2>
                 </div>
                 <span className="relative inline-flex w-fit shrink-0 items-center gap-2 pb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-[#e7a06c]">
