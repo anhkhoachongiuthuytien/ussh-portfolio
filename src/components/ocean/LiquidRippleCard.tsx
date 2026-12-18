@@ -37,20 +37,25 @@ export function LiquidRippleOverlay({
     if (!parent) return;
 
     let unmountTimer = 0;
+    let lastDropAt = 0;
 
     const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       window.clearTimeout(unmountTimer);
       setHovered(true);
       setMounted(true);
+      lastDropAt = performance.now();
       if (instanceRef.current) {
         instanceRef.current.drop(e.clientX, e.clientY, "client");
       }
     };
 
     const onMove = (e: PointerEvent) => {
-      if (instanceRef.current) {
-        instanceRef.current.drop(e.clientX, e.clientY, "client");
-      }
+      if (e.pointerType === "touch" || !instanceRef.current) return;
+      const now = performance.now();
+      if (now - lastDropAt < 48) return;
+      lastDropAt = now;
+      instanceRef.current.drop(e.clientX, e.clientY, "client");
     };
 
     const onLeave = () => {

@@ -15,6 +15,7 @@ import {
   HoverWaveUnderline,
   InteractiveQuoteSweep,
   MagneticWrap,
+  OceanReveal,
   ScrollSentenceHighlight,
   TabularRollingCounter,
 } from "@/components/typography/KineticTypography";
@@ -264,11 +265,11 @@ export function ReflectionClient() {
               />
 
               {/* Dual-Lens Fieldwork Synthesis Cards */}
-              <div className="grid gap-4 pt-4 sm:grid-cols-2">
+              <OceanReveal className="grid gap-4 pt-4 sm:grid-cols-2">
                 {ANTHROPOLOGY_LENSES.map((lens) => (
                   <div
                     key={lens.place}
-                    className="rounded-sm border border-white/12 bg-[#082032]/65 p-5 backdrop-blur-sm"
+                    className="rounded-sm border border-white/12 bg-[#082032]/65 p-5 backdrop-blur-sm transition-transform duration-500 hover:-translate-y-1"
                     style={{
                       borderTopColor: `${lens.accent}88`,
                       borderTopWidth: "2px",
@@ -288,12 +289,12 @@ export function ReflectionClient() {
                     </p>
                   </div>
                 ))}
-              </div>
+              </OceanReveal>
             </div>
           </div>
 
           {/* Full-Bleed Panoramic Snell's Window Sunrise Break */}
-          <div className="pt-4 sm:-mx-4 lg:-mx-12">
+          <OceanReveal className="pt-4 sm:-mx-4 lg:-mx-12">
             <div className="relative">
               <CurtainsWaveImage
                 src={BIOMES.ascent.imagePath}
@@ -312,7 +313,7 @@ export function ReflectionClient() {
                 </p>
               </div>
             </div>
-          </div>
+          </OceanReveal>
         </article>
 
         {/* ==================================================================

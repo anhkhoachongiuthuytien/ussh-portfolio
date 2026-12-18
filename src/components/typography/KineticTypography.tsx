@@ -686,3 +686,64 @@ export function HoverWaveUnderline({
     </svg>
   );
 }
+
+/* ============================================================================
+   10. OCEAN BUOYANCY REVEAL (once: true, GPU-composited entrance choreography)
+   - Smooth underwater rise (`translateY(24px -> 0)`, `scale(0.985 -> 1)`, `opacity 0 -> 1`)
+   - Fires strictly ONCE via IntersectionObserver; instant under prefers-reduced-motion
+   ============================================================================ */
+export function OceanReveal({
+  children,
+  className = "",
+  delayMs = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion()) {
+      setRevealed(true);
+      return;
+    }
+
+    // If already in viewport on mount, reveal immediately without waiting
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.94) {
+      setRevealed(true);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setRevealed(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -48px 0px", threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={`will-change-[transform,opacity] transition-[transform,opacity] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`}
+      style={{
+        transitionDelay: `${delayMs}ms`,
+        opacity: revealed ? 1 : 0,
+        transform: revealed
+          ? "translate3d(0, 0, 0) scale(1)"
+          : "translate3d(0, 24px, 0) scale(0.988)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}

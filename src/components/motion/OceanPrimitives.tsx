@@ -127,12 +127,11 @@ export function BlurRevealText({
             key={`${word}-${idx}`}
             aria-hidden="true"
             className="inline-block will-change-[transform,filter,opacity]"
-            initial={{ opacity: 0, filter: "blur(8px)", y: 10 }}
-            whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-            viewport={{ once: true, amount: 0.35 }}
+            initial={{ opacity: 0, filter: "blur(5px)", y: 8 }}
+            animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
             transition={{
-              duration: 0.55,
-              delay: (idx * delayMs) / 1000,
+              duration: 0.58,
+              delay: 0.14 + (idx * delayMs) / 1000,
               ease: [0.22, 1, 0.36, 1],
             }}
           >

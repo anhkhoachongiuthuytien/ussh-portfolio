@@ -121,8 +121,12 @@ export function SmoothScrollProvider({
 
     const tickerUpdate = (time: number) => {
       lenis.raf(time * 1000);
-      // Natural underwater damping so velocity eases smoothly back to zero when scrolling stops
-      scrollVelocity.current *= 0.9;
+      // Natural underwater damping snapping cleanly to 0 when settled
+      if (Math.abs(scrollVelocity.current) < 0.012) {
+        scrollVelocity.current = 0;
+      } else {
+        scrollVelocity.current *= 0.9;
+      }
     };
     gsap.ticker.add(tickerUpdate);
     gsap.ticker.lagSmoothing(0);

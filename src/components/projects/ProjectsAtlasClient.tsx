@@ -10,6 +10,7 @@ import {
   HoverWaveUnderline,
   InteractiveGhostDepth,
   MagneticWrap,
+  OceanReveal,
 } from "@/components/typography/KineticTypography";
 
 const BAI2_TOP_SCORES = [
@@ -105,19 +106,23 @@ export function ProjectsAtlasClient() {
     x: 0,
     y: 0,
   });
-  const [bai5Glow, setBai5Glow] = useState({ x: 50, y: 50, active: false });
-  const [bai6Spot, setBai6Spot] = useState({ x: 50, y: 50, active: false });
   const [bai7Side, setBai7Side] = useState<"left" | "right" | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const listRef = useRef<HTMLOListElement>(null);
+  const bai5GlowRef = useRef<HTMLDivElement>(null);
+  const bai6SpotRef = useRef<HTMLDivElement>(null);
+  const shiftRafRef = useRef<number>(0);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReducedMotion(mq.matches);
     sync();
     mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      if (shiftRafRef.current) window.cancelAnimationFrame(shiftRafRef.current);
+    };
   }, []);
 
   // Continuously interpolate live depth rail directly from the specimen centered in viewport (-80m -> -3800m)
@@ -197,10 +202,15 @@ export function ProjectsAtlasClient() {
   };
 
   const handleSpecimenMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch" || reducedMotion) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
     const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
-    setPointerShift({ x: nx * 18, y: ny * 12 });
+    if (shiftRafRef.current) return;
+    shiftRafRef.current = window.requestAnimationFrame(() => {
+      shiftRafRef.current = 0;
+      setPointerShift({ x: nx * 16, y: ny * 10 });
+    });
   };
 
   const [p1, p2, p3, p4, p5, p6, p7] = PROJECTS;
@@ -584,6 +594,7 @@ export function ProjectsAtlasClient() {
             BÀI 4 (-750m): FULL-WIDTH HORIZONTAL CURRENT BAND + 4 LUMINOUS NODES
            ------------------------------------------------------------------ */}
         <li data-specimen-depth={p4.depthMeters} className="relative">
+          <OceanReveal>
           <InteractiveGhostDepth
             label={p4.depthLabel}
             isFocused={hoveredSlug === p4.slug}
@@ -721,6 +732,7 @@ export function ProjectsAtlasClient() {
               </div>
             </div>
           </OceanLink>
+          </OceanReveal>
         </li>
 
         <DepthConnector
@@ -735,6 +747,7 @@ export function ProjectsAtlasClient() {
             + POINTER-TRACKING BIOLUMINESCENT HALO
            ------------------------------------------------------------------ */}
         <li data-specimen-depth={p5.depthMeters} className="relative">
+          <OceanReveal>
           <InteractiveGhostDepth
             label={p5.depthLabel}
             isFocused={hoveredSlug === p5.slug}
@@ -747,30 +760,35 @@ export function ProjectsAtlasClient() {
             portalImagePath={p5.imagePath}
             onMouseEnter={() => {
               handleSpecimenEnter(p5.slug, p5.biomeId);
-              setBai5Glow((prev) => ({ ...prev, active: true }));
+              if (bai5GlowRef.current) bai5GlowRef.current.style.opacity = "0.9";
             }}
             onMouseLeave={() => {
               handleSpecimenLeave();
-              setBai5Glow((prev) => ({ ...prev, active: false }));
+              if (bai5GlowRef.current) bai5GlowRef.current.style.opacity = "0.35";
             }}
             onPointerMove={(e) => {
               handleSpecimenMove(e);
+              if (e.pointerType === "touch" || !bai5GlowRef.current) return;
               const rect = e.currentTarget.getBoundingClientRect();
-              setBai5Glow({
-                x: ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100,
-                y: ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100,
-                active: true,
-              });
+              const gx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+              const gy = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+              bai5GlowRef.current.style.background = `radial-gradient(circle 340px at ${gx.toFixed(
+                1
+              )}% ${gy.toFixed(
+                1
+              )}%, rgba(93, 196, 212, 0.34) 0%, rgba(229, 185, 111, 0.16) 42%, transparent 74%)`;
             }}
             className="group relative mx-auto block max-w-4xl py-4"
           >
-            {/* Dynamic cursor-tracking bioluminescent Aurelia aura behind the gallery */}
+            {/* Dynamic cursor-tracking bioluminescent Aurelia aura behind the gallery (0 React re-renders) */}
             <div
+              ref={bai5GlowRef}
               aria-hidden="true"
               className="pointer-events-none absolute -inset-6 rounded-full transition-opacity duration-500 sm:-inset-10"
               style={{
-                opacity: bai5Glow.active ? 0.9 : 0.35,
-                background: `radial-gradient(circle 340px at ${bai5Glow.x}% ${bai5Glow.y}%, rgba(93, 196, 212, 0.34) 0%, rgba(229, 185, 111, 0.16) 42%, transparent 74%)`,
+                opacity: 0.35,
+                background:
+                  "radial-gradient(circle 340px at 50% 50%, rgba(93, 196, 212, 0.34) 0%, rgba(229, 185, 111, 0.16) 42%, transparent 74%)",
                 filter: "blur(24px)",
               }}
             />
@@ -832,6 +850,7 @@ export function ProjectsAtlasClient() {
               </div>
             </div>
           </OceanLink>
+          </OceanReveal>
         </li>
 
         <DepthConnector
@@ -846,6 +865,7 @@ export function ProjectsAtlasClient() {
             + CURSOR SPOTLIGHT + 7 LUMINOUS INTEGRITY PRINCIPLE POINTS
            ------------------------------------------------------------------ */}
         <li data-specimen-depth={p6.depthMeters} className="relative">
+          <OceanReveal>
           <InteractiveGhostDepth
             label={p6.depthLabel}
             isFocused={hoveredSlug === p6.slug}
@@ -859,20 +879,23 @@ export function ProjectsAtlasClient() {
             portalImagePath={p6.imagePath}
             onMouseEnter={() => {
               handleSpecimenEnter(p6.slug, p6.biomeId);
-              setBai6Spot((prev) => ({ ...prev, active: true }));
+              if (bai6SpotRef.current) bai6SpotRef.current.style.opacity = "1";
             }}
             onMouseLeave={() => {
               handleSpecimenLeave();
-              setBai6Spot((prev) => ({ ...prev, active: false }));
+              if (bai6SpotRef.current) bai6SpotRef.current.style.opacity = "0.25";
             }}
             onPointerMove={(e) => {
               handleSpecimenMove(e);
+              if (e.pointerType === "touch" || !bai6SpotRef.current) return;
               const rect = e.currentTarget.getBoundingClientRect();
-              setBai6Spot({
-                x: ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100,
-                y: ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100,
-                active: true,
-              });
+              const sx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100;
+              const sy = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100;
+              bai6SpotRef.current.style.background = `radial-gradient(circle 250px at ${sx.toFixed(
+                1
+              )}% ${sy.toFixed(
+                1
+              )}%, rgba(226, 185, 121, 0.26) 0%, rgba(103, 199, 216, 0.12) 44%, transparent 72%)`;
             }}
             className="group relative block overflow-hidden rounded-sm border border-white/14 bg-[#050e18] shadow-[0_36px_90px_-42px_rgba(1,6,12,0.95)]"
           >
@@ -889,7 +912,7 @@ export function ProjectsAtlasClient() {
                 imgClassName="opacity-35 transition-opacity duration-700 group-hover:opacity-50"
               />
 
-              {/* Abyssal Dark Veil + Cursor Spotlight Beam revealing sonar contours */}
+              {/* Abyssal Dark Veil + Cursor Spotlight Beam revealing sonar contours (0 React re-renders) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-10"
@@ -899,11 +922,13 @@ export function ProjectsAtlasClient() {
                 }}
               />
               <div
+                ref={bai6SpotRef}
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
                 style={{
-                  opacity: bai6Spot.active ? 1 : 0.25,
-                  background: `radial-gradient(circle 250px at ${bai6Spot.x}% ${bai6Spot.y}%, rgba(226, 185, 121, 0.26) 0%, rgba(103, 199, 216, 0.12) 44%, transparent 72%)`,
+                  opacity: 0.25,
+                  background:
+                    "radial-gradient(circle 250px at 50% 50%, rgba(226, 185, 121, 0.26) 0%, rgba(103, 199, 216, 0.12) 44%, transparent 72%)",
                   mixBlendMode: "screen",
                 }}
               />
@@ -992,6 +1017,7 @@ export function ProjectsAtlasClient() {
               </div>
             </div>
           </OceanLink>
+          </OceanReveal>
         </li>
 
         <DepthConnector
@@ -1006,6 +1032,7 @@ export function ProjectsAtlasClient() {
             Warm Hydrothermal Amber (Tuổi Trẻ Online) vs Cold Cyan (Báo Nhân Dân)
            ------------------------------------------------------------------ */}
         <li data-specimen-depth={p7.depthMeters} className="relative">
+          <OceanReveal>
           <InteractiveGhostDepth
             label={p7.depthLabel}
             isFocused={hoveredSlug === p7.slug}
@@ -1137,6 +1164,7 @@ export function ProjectsAtlasClient() {
               </div>
             </div>
           </OceanLink>
+          </OceanReveal>
         </li>
       </ol>
       </div>

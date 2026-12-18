@@ -13,6 +13,7 @@ import {
   BuoyancyLineReveal,
   HoverWaveUnderline,
   MagneticWrap,
+  OceanReveal,
   ScrollReadingParagraph,
   TabularRollingCounter,
   TelemetryDecode,
@@ -76,10 +77,11 @@ function WaveDivider() {
 
 export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const sunRaysRef = useRef<HTMLDivElement>(null);
+  const sunHaloRef = useRef<HTMLDivElement>(null);
+  const plateRef = useRef<HTMLDivElement>(null);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(!hasAvatar);
-  const [sunTilt, setSunTilt] = useState({ angle: 0, shiftX: 0 });
-  const [plateTilt, setPlateTilt] = useState({ rx: 0, ry: 0 });
   const { liveDepthMeters } = useOcean();
 
   useEffect(() => {
@@ -108,18 +110,44 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
     if (e.pointerType === "touch") return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
-    setSunTilt({
-      angle: nx * 9.5,
-      shiftX: nx * 36,
-    });
+    const angle = nx * 9.5;
+    const shiftX = nx * 36;
+    if (sunRaysRef.current) {
+      sunRaysRef.current.style.transform = `translate3d(calc(-50% + ${shiftX.toFixed(
+        1
+      )}px), 0, 0) rotate(${angle.toFixed(2)}deg)`;
+    }
+    if (sunHaloRef.current) {
+      sunHaloRef.current.style.transform = `translate3d(${(shiftX * 0.5).toFixed(
+        1
+      )}px, 0, 0)`;
+    }
+  };
+
+  const handleHeroPointerLeave = () => {
+    if (sunRaysRef.current) {
+      sunRaysRef.current.style.transform = "translate3d(-50%, 0, 0) rotate(0deg)";
+    }
+    if (sunHaloRef.current) {
+      sunHaloRef.current.style.transform = "translate3d(0px, 0, 0)";
+    }
   };
 
   const handlePlatePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || !plateRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
     const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
-    setPlateTilt({ rx: -ny * 5, ry: nx * 6 });
+    plateRef.current.style.transform = `perspective(900px) rotateX(${(
+      -ny * 5
+    ).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`;
+  };
+
+  const handlePlatePointerLeave = () => {
+    if (plateRef.current) {
+      plateRef.current.style.transform =
+        "perspective(900px) rotateX(0deg) rotateY(0deg)";
+    }
   };
 
   const activeChapter = PROFILE_CHAPTERS[activeChapterIdx] ?? PROFILE_CHAPTERS[0];
@@ -131,15 +159,16 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           ==================================================================== */}
       <section
         onPointerMove={handleHeroPointerMove}
-        onPointerLeave={() => setSunTilt({ angle: 0, shiftX: 0 })}
+        onPointerLeave={handleHeroPointerLeave}
         className="relative flex min-h-screen flex-col justify-between overflow-hidden px-6 pb-10 pt-28 sm:px-10"
       >
-        {/* Interactive Surface Sunbeams tilting softly toward cursor */}
+        {/* Interactive Surface Sunbeams tilting softly toward cursor (direct DOM ref, 0 React re-renders) */}
         <div
+          ref={sunRaysRef}
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 z-[1] h-[95vh] w-[140vw] -translate-x-1/2 origin-top transition-transform duration-700 ease-out will-change-transform"
+          className="pointer-events-none absolute -top-24 left-1/2 z-[1] h-[95vh] w-[140vw] origin-top transition-transform duration-700 ease-out will-change-transform"
           style={{
-            transform: `translate3d(calc(-50% + ${sunTilt.shiftX}px), 0, 0) rotate(${sunTilt.angle}deg)`,
+            transform: "translate3d(-50%, 0, 0) rotate(0deg)",
             background:
               "repeating-conic-gradient(from 162deg at 50% 0%, rgba(255, 240, 206, 0.34) 0deg 3.5deg, transparent 3.5deg 10.5deg, rgba(164, 224, 226, 0.22) 10.5deg 14.5deg, transparent 14.5deg 22deg)",
             maskImage:
@@ -149,10 +178,11 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           }}
         />
         <div
+          ref={sunHaloRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[44vh] transition-transform duration-700 ease-out"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[44vh] transition-transform duration-700 ease-out will-change-transform"
           style={{
-            transform: `translate3d(${sunTilt.shiftX * 0.5}px, 0, 0)`,
+            transform: "translate3d(0px, 0, 0)",
             background:
               "radial-gradient(ellipse 68% 58% at 50% -10%, rgba(255, 236, 198, 0.55) 0%, rgba(182, 230, 228, 0.22) 48%, transparent 100%)",
           }}
@@ -279,14 +309,12 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                   </span>
                 </div>
 
-                {/* Seamless Editorial Portrait Plate with 3D Hover Tilt */}
+                {/* Seamless Editorial Portrait Plate with 3D Hover Tilt (0 React re-renders) */}
                 <div
+                  ref={plateRef}
                   onPointerMove={handlePlatePointerMove}
-                  onPointerLeave={() => setPlateTilt({ rx: 0, ry: 0 })}
+                  onPointerLeave={handlePlatePointerLeave}
                   className="mt-4 transition-transform duration-500 ease-out will-change-transform"
-                  style={{
-                    transform: `perspective(900px) rotateX(${plateTilt.rx}deg) rotateY(${plateTilt.ry}deg)`,
-                  }}
                 >
                   <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-ocean-border/60 shadow-[0_18px_40px_-24px_rgba(10,31,46,0.32)]">
                     <img
@@ -478,7 +506,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
         aria-label="Khoảng nghỉ mặt biển tầng ánh sáng"
         className="relative z-20 mx-auto max-w-7xl px-4 py-6 sm:px-8"
       >
-        <div className="relative">
+        <OceanReveal className="relative">
           <CurtainsWaveImage
             src={BIOMES.surface.imagePath}
             alt="Ánh nắng sớm xuyên qua mặt biển tầng 0m đến -50m"
@@ -495,7 +523,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
               0M → -50M · EPIPELAGIC
             </p>
           </div>
-        </div>
+        </OceanReveal>
       </section>
 
       {/* ====================================================================

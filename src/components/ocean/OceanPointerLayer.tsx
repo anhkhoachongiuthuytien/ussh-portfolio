@@ -12,9 +12,10 @@ interface SonarRipple {
 
 /**
  * Global Ambient Ocean Pointer Layer (`z-[5]`, strictly behind content `z-10`, pointer-events-none):
- * 1. Smoothly damped refractive / bioluminescent cursor aura tinted by the active ocean biome.
- * 2. Soft abyssal submarine spotlight (`-1200m` -> `-3800m`) illuminating subtle bathymetric contours behind content.
- * 3. Delicate hairline sonar ring radiating outward when clicking empty canvas space.
+ * - Demand-driven rAF spring follower (sleeps at 0% CPU when pointer is idle!)
+ * - Adaptive refractive / bioluminescent cursor aura tinted by active ocean biome
+ * - Soft abyssal submarine spotlight (`-1200m` -> `-3800m`) illuminating subtle bathymetric contours
+ * - Delicate hairline sonar ring radiating outward when clicking empty canvas space
  */
 export function OceanPointerLayer() {
   const { activeVisualBiome, liveDepthMeters } = useOcean();
@@ -27,7 +28,6 @@ export function OceanPointerLayer() {
   const accentHex = activeVisualBiome.threeColors.accent;
   const secondaryHex = activeVisualBiome.threeColors.secondary;
 
-  // Smoothly ramp abyssal submersible headlamp from -1100m -> -1400m.. -3800m
   const abyssalStrength = Math.min(
     1,
     Math.max(0, (liveDepthMeters - 1050) / 300)
@@ -42,7 +42,7 @@ export function OceanPointerLayer() {
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Zero-re-render damped pointer follower for ambient glow + abyssal spotlight
+  // Demand-driven damped pointer follower (zero idle rAF frames!)
   useEffect(() => {
     if (typeof window === "undefined" || reducedMotion) return;
 
@@ -53,45 +53,54 @@ export function OceanPointerLayer() {
     let active = false;
     let rafId = 0;
 
+    const tick = () => {
+      rafId = 0;
+      curX += (targetX - curX) * 0.16;
+      curY += (targetY - curY) * 0.16;
+
+      if (glowRef.current) {
+        glowRef.current.style.transform = `translate3d(${(curX - 240).toFixed(
+          1
+        )}px, ${(curY - 240).toFixed(1)}px, 0)`;
+        glowRef.current.style.opacity = active ? "1" : "0";
+      }
+
+      if (spotlightRef.current) {
+        spotlightRef.current.style.setProperty("--spot-x", `${curX.toFixed(1)}px`);
+        spotlightRef.current.style.setProperty("--spot-y", `${curY.toFixed(1)}px`);
+        spotlightRef.current.style.opacity = active ? "1" : "0";
+      }
+
+      if (Math.hypot(targetX - curX, targetY - curY) > 0.35) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const wake = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(tick);
+    };
+
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       targetX = e.clientX;
       targetY = e.clientY;
       active = true;
+      wake();
     };
 
     const onLeave = () => {
       active = false;
-    };
-
-    const tick = () => {
-      curX += (targetX - curX) * 0.14;
-      curY += (targetY - curY) * 0.14;
-
-      if (glowRef.current) {
-        glowRef.current.style.transform = `translate3d(${curX - 240}px, ${
-          curY - 240
-        }px, 0)`;
-        glowRef.current.style.opacity = active ? "1" : "0";
-      }
-
-      if (spotlightRef.current) {
-        spotlightRef.current.style.setProperty("--spot-x", `${curX}px`);
-        spotlightRef.current.style.setProperty("--spot-y", `${curY}px`);
-        spotlightRef.current.style.opacity = active ? "1" : "0";
-      }
-
-      rafId = window.requestAnimationFrame(tick);
+      if (glowRef.current) glowRef.current.style.opacity = "0";
+      if (spotlightRef.current) spotlightRef.current.style.opacity = "0";
     };
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
-    rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [reducedMotion]);
 
@@ -103,7 +112,7 @@ export function OceanPointerLayer() {
     const timers: number[] = [];
 
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || e.pointerType === "touch") return;
       const target = e.target as HTMLElement | null;
       if (
         target?.closest(
@@ -116,7 +125,7 @@ export function OceanPointerLayer() {
       const id = ++counter;
       const color = isLightSurface ? secondaryHex : accentHex;
       setRipples((prev) => [
-        ...prev.slice(-4),
+        ...prev.slice(-3),
         { id, x: e.clientX, y: e.clientY, color },
       ]);
 
@@ -166,7 +175,6 @@ export function OceanPointerLayer() {
               "radial-gradient(circle 250px at var(--spot-x) var(--spot-y), rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.45) 50%, transparent 100%)",
           }}
         >
-          {/* Soft headlamp volumetric glow */}
           <div
             className="absolute inset-0"
             style={{
@@ -175,7 +183,6 @@ export function OceanPointerLayer() {
               mixBlendMode: "screen",
             }}
           />
-          {/* Delicate bathymetric contour rings revealed only inside the spotlight beam */}
           <div
             className="absolute inset-0"
             style={{
