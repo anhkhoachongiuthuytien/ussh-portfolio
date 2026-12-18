@@ -166,22 +166,38 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
         />
 
         <div className="relative z-20 mx-auto my-auto w-full max-w-6xl py-12">
+          {/* Soft sunlit reading mist behind Hero copy so drifting marine creatures never clutter typography */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-8 -inset-y-6 -z-10 rounded-full"
+            style={{
+              background:
+                "radial-gradient(ellipse 68% 60% at 32% 52%, rgba(242, 247, 246, 0.72) 0%, rgba(242, 247, 246, 0.32) 55%, transparent 82%)",
+            }}
+          />
+
           {/* Oceanographic Telemetry Character Decode Eyebrow */}
           <TelemetryDecode
             text="25031116 · K70-NH · NHÂN HỌC · USSH"
             className="text-ocean-accent"
           />
 
-          {/* Hero Staggered 2-Line Display (Italic + Upright) + Buoyancy Line Reveal + Caustic Sheen */}
+          {/* Hero Staggered 2-Line Display: Italic Editorial Lead + Unbroken Full Vietnamese Name */}
           <BuoyancyLineReveal
             causticSheen="light"
-            className="mt-4 text-[clamp(3rem,6.8vw,6.4rem)] font-normal text-ocean-ink"
+            className="mt-4 font-normal text-ocean-ink"
             lines={[
-              { text: "Nguyễn", italic: true },
               {
-                text: "Ánh Hồng",
+                text: "Hồ sơ học tập",
+                italic: true,
+                className:
+                  "text-[clamp(1.65rem,3vw,2.55rem)] opacity-85",
+              },
+              {
+                text: STUDENT_PROFILE.fullName,
                 italic: false,
-                className: "pl-6 sm:pl-14 lg:pl-24",
+                className:
+                  "mt-1 text-[clamp(3rem,6.6vw,6.35rem)] sm:pl-10 lg:pl-16",
               },
             ]}
           />
@@ -365,7 +381,11 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           </div>
 
           {/* Right Editorial Column: Chapter 01 + Oversized Journey Metrics + Chapter 02 */}
-          <div className="lg:col-span-8">
+          <div className="relative lg:col-span-8">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-6 -z-10 rounded-sm bg-[#f2f7f6]/58 backdrop-blur-[2px]"
+            />
             {/* Chapter 01: Mục tiêu học tập */}
             <div id={PROFILE_CHAPTERS[0].id} className="scroll-mt-28">
               <ScrollReadingParagraph>

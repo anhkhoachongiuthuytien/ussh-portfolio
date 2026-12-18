@@ -35,6 +35,59 @@ const BAI6_SEVEN_POINTS = [
   { n: "07", x: 86, y: 74 },
 ] as const;
 
+function DepthConnector({
+  fromLabel,
+  toLabel,
+  zoneLabel,
+  accentHex,
+}: {
+  fromLabel: string;
+  toLabel: string;
+  zoneLabel: string;
+  accentHex: string;
+}) {
+  return (
+    <li aria-hidden="true" className="list-none py-8 sm:py-12">
+      <div className="flex flex-col items-center justify-center gap-2.5 text-center">
+        <span
+          className="h-1.5 w-1.5 rounded-full opacity-75"
+          style={{
+            backgroundColor: accentHex,
+            boxShadow: `0 0 8px ${accentHex}`,
+          }}
+        />
+        <span
+          className="block h-10 w-px sm:h-12"
+          style={{
+            backgroundImage: `linear-gradient(180deg, ${accentHex}99 0%, ${accentHex}28 100%)`,
+          }}
+        />
+        <p className="font-mono text-[10px] tracking-[0.16em] text-ocean-ink-muted/85">
+          <span>{fromLabel}</span>
+          <span className="mx-2" style={{ color: accentHex }}>
+            ↓
+          </span>
+          <span style={{ color: accentHex }}>{toLabel}</span>
+          <span className="hidden sm:inline"> · {zoneLabel}</span>
+        </p>
+        <span
+          className="block h-10 w-px sm:h-12"
+          style={{
+            backgroundImage: `linear-gradient(180deg, ${accentHex}28 0%, ${accentHex}aa 100%)`,
+          }}
+        />
+        <span
+          className="h-2 w-2 rounded-full"
+          style={{
+            backgroundColor: accentHex,
+            boxShadow: `0 0 12px ${accentHex}`,
+          }}
+        />
+      </div>
+    </li>
+  );
+}
+
 /**
  * Page 2 (`/projects`): Trạm Lặn Hải Lưu (-80m -> -3800m)
  * 7 Lessons = 7 Distinct Museum-Editorial Compositions (ZERO repetitive 2-column blocks):
@@ -193,59 +246,10 @@ export function ProjectsAtlasClient() {
       </header>
 
       {/* ====================================================================
-          CURVED OCEANIC STREAM MAP + 7 DISTINCT MUSEUM-EDITORIAL COMPOSITIONS
+          7 DISTINCT MUSEUM-EDITORIAL COMPOSITIONS WITH CLEAN DEPTH TETHERS
           ==================================================================== */}
       <div className="relative mt-20">
-        {/* Sweeping Curved Current Axis SVG weaving behind all 7 specimens (Desktop) */}
-        <svg
-          viewBox="0 0 1000 3000"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-1/2 z-0 hidden h-full w-full max-w-5xl -translate-x-1/2 lg:block"
-          fill="none"
-        >
-          {/* Base dashed bathymetric current path */}
-          <path
-            d="M 500 20 C 780 260, 210 620, 520 920 C 810 1200, 190 1560, 500 1880 C 800 2180, 230 2560, 500 2970"
-            stroke="var(--biome-accent)"
-            strokeWidth="1.25"
-            strokeDasharray="4 8"
-            opacity="0.34"
-          />
-          {/* Scroll-illuminated luminous current trace following descent */}
-          <path
-            d="M 500 20 C 780 260, 210 620, 520 920 C 810 1200, 190 1560, 500 1880 C 800 2180, 230 2560, 500 2970"
-            stroke="var(--biome-accent)"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            pathLength={1}
-            strokeDasharray="1"
-            strokeDashoffset={Math.max(0, 1 - Math.min(1, scrollProgress * 1.06 + 0.06))}
-            opacity="0.55"
-            style={{
-              filter: "drop-shadow(0 0 6px var(--biome-accent))",
-              transition: "stroke-dashoffset 140ms linear",
-            }}
-          />
-        </svg>
-
-        {/* Subtle centered vertical dashed connecting current line on Mobile/Tablet */}
-        <svg
-          viewBox="0 0 20 2000"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-1/2 z-0 h-full w-5 -translate-x-1/2 opacity-30 lg:hidden"
-          fill="none"
-        >
-          <path
-            d="M 10 0 L 10 2000"
-            stroke="var(--biome-accent)"
-            strokeWidth="1.2"
-            strokeDasharray="4 8"
-          />
-        </svg>
-
-        <ol ref={listRef} className="relative z-10 space-y-28 sm:space-y-36">
+        <ol ref={listRef} className="relative z-10">
         {/* ------------------------------------------------------------------
             BÀI 1 (-80m): FULL-WIDTH CINEMATIC BANNER + ILLUMINATED BRANCH LINES
            ------------------------------------------------------------------ */}
@@ -388,6 +392,13 @@ export function ProjectsAtlasClient() {
             </div>
           </OceanLink>
         </li>
+
+        <DepthConnector
+          fromLabel="-80m"
+          toLabel="-180m / -450m"
+          zoneLabel="RỪNG TẢO BẸ & VÙNG CHẠNG VẠNG"
+          accentHex={b2.threeColors.accent}
+        />
 
         {/* ------------------------------------------------------------------
             BÀI 2 (-180m) & BÀI 3 (-450m): ASYMMETRIC STAGGERED DUAL-PROPORTION
@@ -562,6 +573,13 @@ export function ProjectsAtlasClient() {
           </div>
         </li>
 
+        <DepthConnector
+          fromLabel="-450m"
+          toLabel="-750m"
+          zoneLabel="DÒNG HẢI LƯU HỢP LƯU"
+          accentHex={b4.threeColors.accent}
+        />
+
         {/* ------------------------------------------------------------------
             BÀI 4 (-750m): FULL-WIDTH HORIZONTAL CURRENT BAND + 4 LUMINOUS NODES
            ------------------------------------------------------------------ */}
@@ -705,6 +723,13 @@ export function ProjectsAtlasClient() {
           </OceanLink>
         </li>
 
+        <DepthConnector
+          fromLabel="-750m"
+          toLabel="-1200m"
+          zoneLabel="VƯỜN SỨA PHÁT QUANG"
+          accentHex={b5.threeColors.accent}
+        />
+
         {/* ------------------------------------------------------------------
             BÀI 5 (-1200m): LARGE CENTERED GALLERY + OVERLAPPING HEADLINE
             + POINTER-TRACKING BIOLUMINESCENT HALO
@@ -808,6 +833,13 @@ export function ProjectsAtlasClient() {
             </div>
           </OceanLink>
         </li>
+
+        <DepthConnector
+          fromLabel="-1200m"
+          toLabel="-2400m"
+          zoneLabel="RÃNH VỰC LIÊM CHÍNH"
+          accentHex={b6.threeColors.accent}
+        />
 
         {/* ------------------------------------------------------------------
             BÀI 6 (-2400m): SYMMETRICAL MINIMALIST ABYSSAL SANCTUM
@@ -961,6 +993,13 @@ export function ProjectsAtlasClient() {
             </div>
           </OceanLink>
         </li>
+
+        <DepthConnector
+          fromLabel="-2400m"
+          toLabel="-3800m"
+          zoneLabel="MIỆNG PHUN THỦY NHIỆT · BONUS"
+          accentHex={b7.threeColors.accent}
+        />
 
         {/* ------------------------------------------------------------------
             BÀI 7 BONUS (-3800m): DUAL-TONE CONTRAST SPLIT FRAME
