@@ -1,26 +1,388 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================================
+   10-BIOME OKLCH OCEAN EXHIBITION PALETTE (0m -> -3800m -> 0m)
+   Organic, borderless, WCAG >= 4.5:1 Safe Reading Corridor
+   ============================================================================ */
+
+:root,
+[data-biome="surface"] {
+  --biome-bg: oklch(0.972 0.009 186);          /* Sunlit Seafoam Alabaster */
+  --biome-surface: oklch(0.988 0.005 186 / 0.72);
+  --biome-surface-solid: oklch(0.986 0.006 186);
+  --biome-surface-muted: oklch(0.942 0.015 190 / 0.56);
+  --biome-ink: oklch(0.22 0.044 232);          /* Abyssal Ink */
+  --biome-ink-muted: oklch(0.39 0.036 228);
+  --biome-accent: oklch(0.585 0.128 36);       /* Warm Coral Terracotta */
+  --biome-accent-secondary: oklch(0.415 0.075 230); /* Sunlit Cerulean */
+  --biome-border: oklch(0.22 0.044 232 / 0.13);
+  --biome-border-strong: oklch(0.22 0.044 232 / 0.25);
+  --biome-glass: oklch(0.985 0.006 186 / 0.65);
+  --biome-caustic: oklch(0.87 0.05 190 / 0.42);
+  color-scheme: light;
+}
+
+[data-biome="atlas"] {
+  --biome-bg: oklch(0.24 0.052 240);           /* Deep Pelagic Cobalt */
+  --biome-surface: oklch(0.27 0.048 238 / 0.68);
+  --biome-surface-solid: oklch(0.27 0.048 238);
+  --biome-surface-muted: oklch(0.31 0.045 236 / 0.50);
+  --biome-ink: oklch(0.958 0.012 225);
+  --biome-ink-muted: oklch(0.785 0.025 220);
+  --biome-accent: oklch(0.68 0.105 182);       /* Sea-Glass Teal */
+  --biome-accent-secondary: oklch(0.795 0.095 80); /* Amber Pearl */
+  --biome-border: oklch(0.958 0.012 225 / 0.14);
+  --biome-border-strong: oklch(0.958 0.012 225 / 0.28);
+  --biome-glass: oklch(0.22 0.048 240 / 0.68);
+  --biome-caustic: oklch(0.68 0.105 182 / 0.26);
+  color-scheme: dark;
+}
+
+[data-biome="reef"] {
+  --biome-bg: oklch(0.215 0.048 214);          /* Deep Coral Reef Teal (Unified Dark Ocean) */
+  --biome-surface: oklch(0.255 0.044 212 / 0.74);
+  --biome-surface-solid: oklch(0.245 0.044 212);
+  --biome-surface-muted: oklch(0.295 0.042 210 / 0.54);
+  --biome-ink: oklch(0.962 0.010 198);
+  --biome-ink-muted: oklch(0.805 0.022 200);
+  --biome-accent: oklch(0.74 0.098 192);       /* Luminous Reef Turquoise */
+  --biome-accent-secondary: oklch(0.74 0.128 42); /* Warm Coral Glow */
+  --biome-border: oklch(0.962 0.010 198 / 0.15);
+  --biome-border-strong: oklch(0.962 0.010 198 / 0.28);
+  --biome-glass: oklch(0.195 0.044 214 / 0.76);
+  --biome-caustic: oklch(0.74 0.098 192 / 0.24);
+  color-scheme: dark;
+}
+
+[data-biome="kelp"] {
+  --biome-bg: oklch(0.205 0.042 178);          /* Deep Kelp Canopy Emerald (Unified Dark Ocean) */
+  --biome-surface: oklch(0.245 0.040 176 / 0.74);
+  --biome-surface-solid: oklch(0.235 0.040 176);
+  --biome-surface-muted: oklch(0.285 0.038 174 / 0.54);
+  --biome-ink: oklch(0.962 0.010 172);
+  --biome-ink-muted: oklch(0.805 0.022 172);
+  --biome-accent: oklch(0.74 0.092 164);       /* Sun-Filtered Kelp Jade */
+  --biome-accent-secondary: oklch(0.81 0.105 82); /* Filtered Amber Gold */
+  --biome-border: oklch(0.962 0.010 172 / 0.15);
+  --biome-border-strong: oklch(0.962 0.010 172 / 0.28);
+  --biome-glass: oklch(0.185 0.040 178 / 0.76);
+  --biome-caustic: oklch(0.81 0.105 82 / 0.22);
+  color-scheme: dark;
+}
+
+[data-biome="twilight"] {
+  --biome-bg: oklch(0.245 0.056 244);          /* Twilight Indigo */
+  --biome-surface: oklch(0.28 0.052 242 / 0.74);
+  --biome-surface-solid: oklch(0.28 0.052 242);
+  --biome-surface-muted: oklch(0.32 0.048 240 / 0.55);
+  --biome-ink: oklch(0.96 0.011 224);
+  --biome-ink-muted: oklch(0.79 0.028 216);
+  --biome-accent: oklch(0.74 0.088 202);       /* Lanternfish Cyan */
+  --biome-accent-secondary: oklch(0.78 0.112 72); /* Phosphor Gold */
+  --biome-border: oklch(0.96 0.011 224 / 0.15);
+  --biome-border-strong: oklch(0.96 0.011 224 / 0.28);
+  --biome-glass: oklch(0.22 0.054 244 / 0.72);
+  --biome-caustic: oklch(0.74 0.088 202 / 0.26);
+  color-scheme: dark;
+}
+
+[data-biome="current"] {
+  --biome-bg: oklch(0.225 0.048 246);          /* Convergent Current Blue */
+  --biome-surface: oklch(0.265 0.046 244 / 0.74);
+  --biome-surface-solid: oklch(0.26 0.046 244);
+  --biome-surface-muted: oklch(0.30 0.044 240 / 0.55);
+  --biome-ink: oklch(0.955 0.013 236);
+  --biome-ink-muted: oklch(0.79 0.026 230);
+  --biome-accent: oklch(0.64 0.088 198);       /* Pelagic Current Teal */
+  --biome-accent-secondary: oklch(0.68 0.125 36); /* Warm Drift Coral */
+  --biome-border: oklch(0.955 0.013 236 / 0.15);
+  --biome-border-strong: oklch(0.955 0.013 236 / 0.28);
+  --biome-glass: oklch(0.20 0.046 246 / 0.72);
+  --biome-caustic: oklch(0.64 0.088 198 / 0.26);
+  color-scheme: dark;
+}
+
+[data-biome="aurelia"] {
+  --biome-bg: oklch(0.195 0.042 214);          /* Bioluminescent Garden */
+  --biome-surface: oklch(0.235 0.040 212 / 0.76);
+  --biome-surface-solid: oklch(0.23 0.040 212);
+  --biome-surface-muted: oklch(0.28 0.038 208 / 0.55);
+  --biome-ink: oklch(0.955 0.012 190);
+  --biome-ink-muted: oklch(0.79 0.026 196);
+  --biome-accent: oklch(0.75 0.092 200);       /* Aurelia Cyan */
+  --biome-accent-secondary: oklch(0.81 0.10 82); /* Pearl Gold */
+  --biome-border: oklch(0.955 0.012 190 / 0.14);
+  --biome-border-strong: oklch(0.955 0.012 190 / 0.28);
+  --biome-glass: oklch(0.175 0.040 214 / 0.74);
+  --biome-caustic: oklch(0.75 0.092 200 / 0.24);
+  color-scheme: dark;
+}
+
+[data-biome="abyss"] {
+  --biome-bg: oklch(0.155 0.036 244);          /* Solemn Abyssal Trench */
+  --biome-surface: oklch(0.195 0.036 242 / 0.78);
+  --biome-surface-solid: oklch(0.19 0.036 242);
+  --biome-surface-muted: oklch(0.24 0.034 240 / 0.55);
+  --biome-ink: oklch(0.962 0.010 226);
+  --biome-ink-muted: oklch(0.785 0.022 224);
+  --biome-accent: oklch(0.80 0.095 80);        /* Sonar Pearl */
+  --biome-accent-secondary: oklch(0.76 0.088 206); /* Abyssal Ice */
+  --biome-border: oklch(0.962 0.010 226 / 0.14);
+  --biome-border-strong: oklch(0.962 0.010 226 / 0.28);
+  --biome-glass: oklch(0.14 0.034 244 / 0.76);
+  --biome-caustic: oklch(0.80 0.095 80 / 0.22);
+  color-scheme: dark;
+}
+
+[data-biome="vent"] {
+  --biome-bg: oklch(0.165 0.032 232);          /* Hydrothermal Vent Trench */
+  --biome-surface: oklch(0.205 0.032 230 / 0.78);
+  --biome-surface-solid: oklch(0.20 0.032 230);
+  --biome-surface-muted: oklch(0.25 0.030 228 / 0.58);
+  --biome-ink: oklch(0.955 0.010 228);
+  --biome-ink-muted: oklch(0.79 0.022 224);
+  --biome-accent: oklch(0.68 0.125 50);        /* Warm Hydrothermal Amber */
+  --biome-accent-secondary: oklch(0.64 0.085 204); /* Cold Abyssal Current */
+  --biome-border: oklch(0.955 0.010 228 / 0.15);
+  --biome-border-strong: oklch(0.955 0.010 228 / 0.28);
+  --biome-glass: oklch(0.15 0.030 232 / 0.76);
+  --biome-caustic: oklch(0.68 0.125 50 / 0.24);
+  color-scheme: dark;
+}
+
+[data-biome="ascent"] {
+  /* Reflection starts deep (-3800m) and brightens organically via scroll */
+  --biome-bg: oklch(0.18 0.044 240);
+  --biome-surface: oklch(0.22 0.042 238 / 0.66);
+  --biome-surface-solid: oklch(0.22 0.042 238);
+  --biome-surface-muted: oklch(0.26 0.040 236 / 0.45);
+  --biome-ink: oklch(0.96 0.010 220);
+  --biome-ink-muted: oklch(0.81 0.022 216);
+  --biome-accent: oklch(0.81 0.105 72);
+  --biome-accent-secondary: oklch(0.76 0.085 196);
+  --biome-border: oklch(0.96 0.010 220 / 0.15);
+  --biome-border-strong: oklch(0.96 0.010 220 / 0.28);
+  --biome-glass: oklch(0.17 0.040 240 / 0.70);
+  --biome-caustic: oklch(0.81 0.105 72 / 0.25);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ocean-bg: var(--biome-bg);
+  --color-ocean-surface: var(--biome-surface);
+  --color-ocean-surface-solid: var(--biome-surface-solid);
+  --color-ocean-muted: var(--biome-surface-muted);
+  --color-ocean-ink: var(--biome-ink);
+  --color-ocean-ink-muted: var(--biome-ink-muted);
+  --color-ocean-accent: var(--biome-accent);
+  --color-ocean-secondary: var(--biome-accent-secondary);
+  --color-ocean-border: var(--biome-border);
+  --color-ocean-border-strong: var(--biome-border-strong);
+  --color-ocean-glass: var(--biome-glass);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-be-vietnam), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ============================================================================
+   BASE & EXHIBITION CORRIDOR
+   ============================================================================ */
+
+html {
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--biome-bg);
+  color: var(--biome-ink);
+  font-family: var(--font-sans);
+  line-height: 1.75;
+  transition: background-color 850ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  letter-spacing: -0.018em;
+}
+
+/* Subtle non-card translucent corridor for Drive iframe & reading zones */
+.reading-veil {
+  background-color: var(--biome-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Subtle accessible keyboard focus without harsh stuck orange boxes on nav links */
+:focus-visible {
+  outline: 1.5px solid color-mix(in oklab, var(--biome-ink) 38%, transparent);
+  outline-offset: 4px;
+}
+
+header a:focus,
+header a:focus-visible {
+  outline: none;
+}
+
+/* Smooth page content glide during route transitions (0.55s power2.inOut feel) */
+.ocean-stage {
+  transition: opacity 260ms cubic-bezier(0.45, 0, 0.55, 1),
+    transform 300ms cubic-bezier(0.45, 0, 0.55, 1);
+  will-change: opacity, transform;
+}
+
+.ocean-stage[data-transition-phase="exiting-forward"] {
+  opacity: 0;
+  transform: translateY(-16px);
+}
+
+.ocean-stage[data-transition-phase="exiting-backward"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.ocean-stage[data-transition-phase="entering-forward"] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: none;
+}
+
+.ocean-stage[data-transition-phase="entering-backward"] {
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: none;
+}
+
+.ocean-stage[data-transition-phase="idle"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Water shimmer skeleton for Google Drive iframe */
+@keyframes ocean-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.ocean-skeleton {
+  background: linear-gradient(
+    110deg,
+    var(--biome-surface-muted) 25%,
+    var(--biome-caustic) 50%,
+    var(--biome-surface-muted) 75%
+  );
+  background-size: 200% 100%;
+  animation: ocean-shimmer 2.4s ease-in-out infinite;
+}
+
+/* Vertical scroll wave pulse at bottom of 100vh Home Hero */
+@keyframes wave-thread-pulse {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 0.95;
+  }
+}
+
+.animate-wave-thread {
+  animation: wave-thread-pulse 2.6s ease-in-out infinite;
+}
+
+/* Rising bubbles during dive / ascension transitions */
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(18vh) scale(0.75);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.52;
+  }
+  100% {
+    transform: translateY(-110vh) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.animate-bubble-rise {
+  animation: bubble-rise var(--bubble-duration, 0.9s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+   A4 EDITORIAL PDF EXPORT STYLESHEET (Ctrl+P / LMS VNU MỤC VI)
+   ============================================================================ */
+
+.print-only-dossier {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 16mm 15mm 18mm 15mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  canvas,
+  nav,
+  aside,
+  [data-ocean-canvas],
+  [data-transition-overlay],
+  [data-depth-hud] {
+    display: none !important;
+  }
+
+  .screen-only-shell {
+    display: none !important;
+  }
+
+  .print-only-dossier {
+    display: block !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+
+  .print-avoid-break {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
 }
