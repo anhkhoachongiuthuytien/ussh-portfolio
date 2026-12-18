@@ -3,6 +3,10 @@
 import React, { useState } from "react";
 import { ProjectItem } from "@/data/portfolio";
 import { OceanLink } from "@/components/ocean/OceanLink";
+import {
+  HoverWaveUnderline,
+  MagneticWrap,
+} from "@/components/typography/KineticTypography";
 
 interface OceanicDocumentTheaterProps {
   project: ProjectItem;
@@ -39,14 +43,17 @@ export function OceanicDocumentTheater({
           </p>
         </div>
 
-        <a
-          href={project.driveViewUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-mono text-xs text-ocean-ink-muted underline decoration-ocean-border-strong underline-offset-4 transition-colors hover:text-ocean-ink"
-        >
-          Mở trên Google Drive ↗
-        </a>
+        <MagneticWrap maxPull={3.5}>
+          <a
+            href={project.driveViewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group relative pb-1 font-mono text-xs text-ocean-ink-muted transition-colors hover:text-ocean-ink"
+          >
+            <span>Mở trên Google Drive ↗</span>
+            <HoverWaveUnderline />
+          </a>
+        </MagneticWrap>
       </div>
 
       {/* High-Contrast Safe Reading Corridor Iframe (Biome-matched surface, zero dark flash on light zones) */}

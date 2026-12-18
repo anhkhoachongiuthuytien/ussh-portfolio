@@ -2,6 +2,10 @@
 
 import React from "react";
 import { STUDENT_PROFILE } from "@/data/portfolio";
+import {
+  HoverWaveUnderline,
+  MagneticWrap,
+} from "@/components/typography/KineticTypography";
 import { assetPath } from "@/lib/assets";
 
 /**
@@ -24,14 +28,17 @@ export function OceanFooter() {
         </div>
 
         <div className="flex items-center gap-6">
-          <a
-            href={STUDENT_PROFILE.driveFolderUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline decoration-ocean-border-strong underline-offset-4 transition-colors hover:text-ocean-ink"
-          >
-            Kho tài liệu Google Drive gốc
-          </a>
+          <MagneticWrap maxPull={3.5}>
+            <a
+              href={STUDENT_PROFILE.driveFolderUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative pb-1 transition-colors hover:text-ocean-ink"
+            >
+              <span>Kho tài liệu Google Drive gốc</span>
+              <HoverWaveUnderline />
+            </a>
+          </MagneticWrap>
           <span className="font-mono text-[10px] opacity-80">
             Ctrl + P · Lưu hồ sơ A4
           </span>

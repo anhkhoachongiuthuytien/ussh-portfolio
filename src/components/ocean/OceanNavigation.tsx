@@ -6,6 +6,10 @@ import { motion } from "motion/react";
 import { useOcean } from "@/context/OceanContext";
 import { DEPTH_RAIL_STOPS, STUDENT_PROFILE } from "@/data/portfolio";
 import { OceanLink } from "./OceanLink";
+import {
+  HoverWaveUnderline,
+  MagneticWrap,
+} from "@/components/typography/KineticTypography";
 import { assetPath } from "@/lib/assets";
 
 const EXHIBITION_NAV = [
@@ -95,8 +99,8 @@ export function OceanNavigation() {
   return (
     <>
       {/* Adaptive Frosted Minimal Top Header — rock-solid color sync with active biome */}
-      <header className="no-print fixed left-0 right-0 top-0 z-40 border-b border-ocean-border/60 bg-ocean-bg/85 px-4 py-3.5 text-ocean-ink backdrop-blur-md transition-colors duration-700 sm:px-10 sm:py-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+      <header className="no-print fixed left-0 right-0 top-0 z-40 border-b border-ocean-border/60 bg-ocean-bg/85 px-3 py-3.5 text-ocean-ink backdrop-blur-md transition-colors duration-700 sm:px-10 sm:py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3">
           {/* Left slot: Official USSH emblem + flat ← Hải trình on project detail pages, or monogram on main routes */}
           <div className="shrink-0">
             {isProjectDetail ? (
@@ -114,31 +118,34 @@ export function OceanNavigation() {
                   />
                 </OceanLink>
                 <span aria-hidden="true" className="h-3.5 w-px bg-ocean-border-strong" />
-                <OceanLink
-                  href="/projects"
-                  transitionStyle="submersion"
-                  direction="backward"
-                  className="group inline-flex items-center gap-1.5 whitespace-nowrap text-xs tracking-[0.12em] text-ocean-ink-muted outline-none transition-colors hover:text-ocean-ink focus:outline-none focus-visible:outline-none"
-                >
-                  <span aria-hidden="true" className="transition-transform group-hover:-translate-x-1">
-                    ←
-                  </span>
-                  <span>Hải trình</span>
-                </OceanLink>
+                <MagneticWrap maxPull={3.5}>
+                  <OceanLink
+                    href="/projects"
+                    transitionStyle="submersion"
+                    direction="backward"
+                    className="group relative inline-flex items-center gap-1.5 whitespace-nowrap pb-1 text-xs tracking-[0.12em] text-ocean-ink-muted outline-none transition-colors hover:text-ocean-ink focus:outline-none focus-visible:outline-none"
+                  >
+                    <span aria-hidden="true" className="transition-transform group-hover:-translate-x-1">
+                      ←
+                    </span>
+                    <span>Hải trình</span>
+                    <HoverWaveUnderline />
+                  </OceanLink>
+                </MagneticWrap>
               </div>
             ) : (
               <OceanLink
                 href="/"
                 transitionStyle="tide"
-                className="group inline-flex items-center gap-2.5 whitespace-nowrap outline-none focus:outline-none focus-visible:outline-none"
+                className="group inline-flex items-center gap-2 whitespace-nowrap outline-none focus:outline-none focus-visible:outline-none sm:gap-2.5"
               >
                 <img
                   src={assetPath(STUDENT_PROFILE.usshLogoPath)}
                   alt="Logo USSH – ĐHQGHN"
                   className="h-6 w-6 rounded-full bg-white/90 object-contain p-[1px] shadow-sm transition-transform group-hover:scale-105 sm:h-7 sm:w-7"
                 />
-                <span className="font-mono text-[10px] tracking-[0.16em] text-ocean-ink-muted transition-colors group-hover:text-ocean-ink sm:text-[11px] sm:tracking-[0.2em]">
-                  25031116 · USSH
+                <span className="font-mono text-[10px] tracking-[0.14em] text-ocean-ink-muted transition-colors group-hover:text-ocean-ink sm:text-[11px] sm:tracking-[0.2em]">
+                  <span className="hidden sm:inline">25031116 · </span>USSH
                 </span>
               </OceanLink>
             )}
@@ -147,7 +154,7 @@ export function OceanNavigation() {
           {/* Right 3-word flat navigation with 1px animated wavy underline (zero orange focus box) */}
           <nav
             aria-label="Điều hướng hải trình"
-            className="flex shrink-0 items-center gap-4 sm:gap-9"
+            className="flex shrink-0 items-center gap-3 sm:gap-9"
           >
             {EXHIBITION_NAV.map((item) => {
               const active =
@@ -156,34 +163,37 @@ export function OceanNavigation() {
                   : pathname.startsWith(item.href);
 
               return (
-                <OceanLink
-                  key={item.href}
-                  href={item.href}
-                  className={`relative whitespace-nowrap pb-1 text-xs font-medium tracking-[0.04em] outline-none transition-colors focus:outline-none focus-visible:outline-none sm:text-[13px] sm:tracking-[0.06em] ${
-                    active
-                      ? "text-ocean-ink"
-                      : "text-ocean-ink-muted hover:text-ocean-ink"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {active && (
-                    <motion.svg
-                      layoutId="ocean-nav-wave"
-                      viewBox="0 0 64 5"
-                      className="absolute -bottom-0.5 left-0 h-[4px] w-full overflow-visible"
-                      fill="none"
-                      aria-hidden="true"
-                      transition={{ type: "spring", stiffness: 260, damping: 28 }}
-                    >
-                      <path
-                        d="M0 2.5 Q 8 0.5, 16 2.5 T 32 2.5 T 48 2.5 T 64 2.5"
-                        stroke="var(--biome-accent)"
-                        strokeWidth="1.25"
-                        strokeLinecap="round"
-                      />
-                    </motion.svg>
-                  )}
-                </OceanLink>
+                <MagneticWrap key={item.href} maxPull={3.5}>
+                  <OceanLink
+                    href={item.href}
+                    className={`group relative whitespace-nowrap pb-1 text-xs font-medium tracking-[0.04em] outline-none transition-colors focus:outline-none focus-visible:outline-none sm:text-[13px] sm:tracking-[0.06em] ${
+                      active
+                        ? "text-ocean-ink"
+                        : "text-ocean-ink-muted hover:text-ocean-ink"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {active ? (
+                      <motion.svg
+                        layoutId="ocean-nav-wave"
+                        viewBox="0 0 64 5"
+                        className="absolute -bottom-0.5 left-0 h-[4px] w-full overflow-visible"
+                        fill="none"
+                        aria-hidden="true"
+                        transition={{ type: "spring", stiffness: 260, damping: 28 }}
+                      >
+                        <path
+                          d="M0 2.5 Q 8 0.5, 16 2.5 T 32 2.5 T 48 2.5 T 64 2.5"
+                          stroke="var(--biome-accent)"
+                          strokeWidth="1.25"
+                          strokeLinecap="round"
+                        />
+                      </motion.svg>
+                    ) : (
+                      <HoverWaveUnderline />
+                    )}
+                  </OceanLink>
+                </MagneticWrap>
               );
             })}
           </nav>

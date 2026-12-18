@@ -3,40 +3,55 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { BIOMES, STUDENT_PROFILE } from "@/data/portfolio";
 import { useOcean } from "@/context/OceanContext";
 import { BlurRevealText } from "@/components/motion/OceanPrimitives";
 import { CurtainsWaveImage } from "@/components/ocean/CurtainsWaveImage";
 import { LiquidRippleOverlay } from "@/components/ocean/LiquidRippleCard";
 import { OceanLink } from "@/components/ocean/OceanLink";
+import {
+  BuoyancyHeadline,
+  HoverWaveUnderline,
+  MagneticWrap,
+  ScrollReadingParagraph,
+  TabularRollingCounter,
+  TelemetryDecode,
+} from "@/components/typography/KineticTypography";
 import { assetPath } from "@/lib/assets";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 const PROFILE_CHAPTERS = [
   {
     id: "study-goals",
     depth: "-14m",
-    title: "Mục tiêu học tập",
+    italicLead: "Mục tiêu",
+    restTitle: "học tập",
+    fullTitle: "Mục tiêu học tập",
     body: STUDENT_PROFILE.studyGoals,
   },
   {
     id: "personal-direction",
     depth: "-26m",
-    title: "Định hướng phát triển cá nhân",
+    italicLead: "Định hướng",
+    restTitle: "phát triển cá nhân",
+    fullTitle: "Định hướng phát triển cá nhân",
     body: STUDENT_PROFILE.personalDirection,
   },
   {
     id: "hobbies",
     depth: "-36m",
-    title: "Sở thích cá nhân",
+    italicLead: "Sở thích",
+    restTitle: "cá nhân",
+    fullTitle: "Sở thích cá nhân",
     body: STUDENT_PROFILE.hobbies,
   },
   {
     id: "portfolio-purpose",
     depth: "-46m",
-    title: "Mục tiêu Portfolio",
+    italicLead: "Mục tiêu",
+    restTitle: "Portfolio",
+    fullTitle: "Mục tiêu Portfolio",
     body: STUDENT_PROFILE.portfolioPurpose,
   },
 ];
@@ -61,32 +76,14 @@ function WaveDivider() {
 
 export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const headlineRef = useRef<HTMLHeadingElement>(null);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(!hasAvatar);
   const { liveDepthMeters } = useOcean();
 
   useEffect(() => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     if (!rootRef.current) return;
 
-    let split: SplitText | null = null;
     const ctx = gsap.context(() => {
-      if (!reduced && headlineRef.current) {
-        split = new SplitText(headlineRef.current, { type: "words" });
-        gsap.from(split.words, {
-          y: 28,
-          opacity: 0,
-          duration: 0.85,
-          stagger: 0.065,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
-      }
-
-      // Track active chapter in sticky magazine left column
       PROFILE_CHAPTERS.forEach((chap, idx) => {
         const el = document.getElementById(chap.id);
         if (!el) return;
@@ -97,26 +94,10 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           onEnter: () => setActiveChapterIdx(idx),
           onEnterBack: () => setActiveChapterIdx(idx),
         });
-
-        if (!reduced) {
-          gsap.from(el.querySelectorAll(".mag-line"), {
-            y: 22,
-            opacity: 0,
-            duration: 0.8,
-            stagger: 0.1,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 82%",
-              once: true,
-            },
-          });
-        }
       });
     }, rootRef);
 
     return () => {
-      split?.revert();
       ctx.revert();
     };
   }, []);
@@ -126,7 +107,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
   return (
     <div ref={rootRef} className="relative">
       {/* ====================================================================
-          100VH OPENING — ZERO BUTTONS, PURE EDITORIAL TYPOGRAPHY + WAVE THREAD
+          100VH OPENING — BUOYANCY HEADLINE + CAUSTIC SHEEN + TELEMETRY DECODE
           ==================================================================== */}
       <section className="relative flex min-h-screen flex-col justify-between overflow-hidden px-6 pb-10 pt-28 sm:px-10">
         {/* Subtle interactive liquid-ripple over the sunlit surface */}
@@ -137,18 +118,19 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
         />
 
         <div className="relative z-20 mx-auto my-auto w-full max-w-6xl py-12">
-          <p className="font-mono text-xs tracking-[0.22em] text-ocean-accent">
-            0m · MẶT BIỂN &amp; TẦNG ÁNH SÁNG
-          </p>
+          {/* Oceanographic Telemetry Character Decode Eyebrow */}
+          <TelemetryDecode
+            text="25031116 · K70-NH · NHÂN HỌC · USSH"
+            className="text-ocean-accent"
+          />
 
-          <h1
-            ref={headlineRef}
-            className="font-editorial mt-5 text-[3.4rem] font-normal leading-[1.02] text-ocean-ink sm:text-[5.25rem] lg:text-[6.75rem]"
-          >
-            {STUDENT_PROFILE.fullName}
-          </h1>
+          {/* Buoyancy Word-by-Word Reveal + Caustic Light Sheen (Diacritic-Safe line-height 1.18) */}
+          <BuoyancyHeadline
+            text={STUDENT_PROFILE.fullName}
+            className="mt-4 text-[clamp(3.15rem,7.2vw,6.75rem)] font-normal text-ocean-ink"
+          />
 
-          <div className="mt-6 flex max-w-2xl items-center gap-3 text-sm tracking-[0.04em] text-ocean-ink-muted sm:text-base">
+          <div className="mt-6 flex max-w-2xl items-center gap-3 text-[15px] leading-relaxed tracking-[0.02em] text-ocean-ink-muted sm:text-base">
             <img
               src={assetPath(STUDENT_PROFILE.usshLogoPath)}
               alt="Logo Trường ĐH Khoa học Xã hội và Nhân văn – ĐHQGHN"
@@ -160,11 +142,11 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
             </p>
           </div>
 
-          <p className="font-mono mt-1.5 text-xs text-ocean-ink-muted/80">
-            MSV {STUDENT_PROFILE.studentId} · Học phần {STUDENT_PROFILE.courseName} ({STUDENT_PROFILE.courseClass})
+          <p className="ocean-telemetry mt-2 text-ocean-ink-muted/85">
+            0M MẶT BIỂN · {STUDENT_PROFILE.courseName} ({STUDENT_PROFILE.courseClass})
           </p>
 
-          <blockquote className="font-editorial mt-10 max-w-3xl text-2xl italic leading-snug text-ocean-ink sm:text-4xl">
+          <blockquote className="font-editorial mt-10 max-w-3xl text-2xl italic leading-[1.32] text-ocean-ink sm:text-[2.15rem]">
             <BlurRevealText
               text={`“${STUDENT_PROFILE.motto}”`}
               delayMs={55}
@@ -174,7 +156,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
 
         {/* Hairline vertical wave thread signaling scroll to dive (NO big button!) */}
         <div className="relative z-20 mx-auto flex flex-col items-center gap-3 text-center">
-          <span className="font-mono text-[10px] tracking-[0.26em] text-ocean-ink-muted">
+          <span className="ocean-telemetry text-[10px] text-ocean-ink-muted">
             CUỘN XUỐNG ĐỂ LẶN · 0M → -50M
           </span>
           <svg
@@ -194,21 +176,64 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
       </section>
 
       {/* ====================================================================
-          ASYMMETRIC 2-COLUMN EDITORIAL MAGAZINE PROFILE (ZERO WHITE CARDS)
+          JOURNEY TELEMETRY ROLLING COUNTER STRIP (07 bài tập · 10 tầng biển · -3800m)
           ==================================================================== */}
-      <section className="relative z-20 mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:py-24">
+      <section
+        aria-label="Chỉ số hành trình đại dương"
+        className="relative z-20 mx-auto max-w-6xl px-6 py-8 sm:px-10"
+      >
+        <div className="grid grid-cols-3 gap-4 border-y border-ocean-border py-7 sm:gap-8">
+          <div>
+            <TabularRollingCounter
+              target={7}
+              padZero={2}
+              className="text-2xl font-medium text-ocean-ink sm:text-4xl"
+            />
+            <p className="ocean-telemetry mt-1.5 text-[10px] text-ocean-ink-muted sm:text-[11px]">
+              BÀI TẬP HỌC PHẦN
+            </p>
+          </div>
+          <div className="border-l border-ocean-border pl-4 sm:pl-8">
+            <TabularRollingCounter
+              target={10}
+              padZero={2}
+              className="text-2xl font-medium text-ocean-ink sm:text-4xl"
+            />
+            <p className="ocean-telemetry mt-1.5 text-[10px] text-ocean-ink-muted sm:text-[11px]">
+              TẦNG SINH THÁI BIỂN
+            </p>
+          </div>
+          <div className="border-l border-ocean-border pl-4 sm:pl-8">
+            <TabularRollingCounter
+              target={3800}
+              prefix="-"
+              suffix="m"
+              className="text-2xl font-medium text-ocean-accent sm:text-4xl"
+            />
+            <p className="ocean-telemetry mt-1.5 text-[10px] text-ocean-ink-muted sm:text-[11px]">
+              ĐỘ SÂU RÃNH VỰC
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          ASYMMETRIC 2-COLUMN EDITORIAL MAGAZINE PROFILE (SCROLL-SCRUBBED LIGHT)
+          ==================================================================== */}
+      <section className="relative z-20 mx-auto max-w-6xl px-6 py-14 sm:px-10 lg:py-22">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Sticky Column: Live Depth + Active Section + Unboxed Portrait */}
+          {/* Left Sticky Column: Live Depth + Active Section + Cutout Portrait Plate */}
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-28">
-              <p className="font-mono text-xs tracking-[0.22em] text-ocean-accent">
+              <p className="ocean-telemetry text-ocean-accent">
                 ĐỘ SÂU HIỆN TẠI · -{liveDepthMeters}M
               </p>
-              <p className="font-editorial mt-2 text-3xl font-medium text-ocean-ink sm:text-4xl">
-                {activeChapter.title}
+              <p className="font-editorial mt-2 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-4xl">
+                <span className="italic">{activeChapter.italicLead}</span>{" "}
+                <span>{activeChapter.restTitle}</span>
               </p>
-              <p className="font-mono mt-1 text-xs text-ocean-ink-muted">
-                {activeChapter.depth} · Hồ sơ cá nhân
+              <p className="ocean-telemetry mt-1.5 text-[11px] text-ocean-ink-muted">
+                {activeChapter.depth} · HỒ SƠ CÁ NHÂN
               </p>
 
               {/* Seamless Editorial Portrait Plate: Transparent cutout integrated naturally over sunlit surface */}
@@ -251,21 +276,21 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                   {/* Minimal top/bottom archival plate labels */}
                   <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 text-white">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[9.5px] tracking-[0.22em] text-[#0c2b3d]/80">
+                      <span className="ocean-telemetry rounded-sm bg-[#0a1f2e]/45 px-1.5 py-0.5 text-[9px] text-white/95 backdrop-blur-[2px]">
                         PLATE 01 · 0M
                       </span>
                       <img
                         src={assetPath(STUDENT_PROFILE.usshLogoPath)}
                         alt=""
                         aria-hidden="true"
-                        className="h-5 w-5 rounded-full bg-white/80 object-contain p-[1px] shadow-sm"
+                        className="h-5 w-5 rounded-full bg-white/90 object-contain p-[1px] shadow-sm"
                       />
                     </div>
                     <div className="drop-shadow-[0_2px_8px_rgba(4,16,28,0.85)]">
-                      <p className="font-editorial text-xl leading-tight">
+                      <p className="font-editorial text-xl leading-[1.2]">
                         {STUDENT_PROFILE.fullName}
                       </p>
-                      <p className="font-mono mt-0.5 text-[9.5px] opacity-90">
+                      <p className="ocean-telemetry mt-0.5 text-[9.5px] opacity-90">
                         {STUDENT_PROFILE.major} · {STUDENT_PROFILE.className} · {STUDENT_PROFILE.universityShort}
                       </p>
                     </div>
@@ -274,47 +299,50 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
               </div>
 
               {/* Minimal index ticks (non-button subtle text anchors) */}
-              <div className="mt-8 hidden space-y-2 border-l border-ocean-border pl-4 lg:block">
+              <div className="mt-8 hidden space-y-2.5 border-l border-ocean-border pl-4 lg:block">
                 {PROFILE_CHAPTERS.map((chap, idx) => (
                   <a
                     key={chap.id}
                     href={`#${chap.id}`}
-                    className={`block text-xs transition-colors ${
+                    className={`block text-[13px] transition-colors ${
                       idx === activeChapterIdx
                         ? "font-medium text-ocean-ink"
-                        : "text-ocean-ink-muted/70 hover:text-ocean-ink"
+                        : "text-ocean-ink-muted/75 hover:text-ocean-ink"
                     }`}
                   >
-                    <span className="font-mono mr-2 text-[10px] text-ocean-accent">
+                    <span className="font-mono mr-2 text-[10px] tabular-nums text-ocean-accent">
                       {chap.depth}
                     </span>
-                    {chap.title}
+                    {chap.fullTitle}
                   </a>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Right Editorial Column: Borderless Narrative + Wave Hairlines + Wave Image */}
+          {/* Right Editorial Column: Scroll-Scrubbed Reading Light + 17px-18px Body (58ch-64ch) */}
           <div className="lg:col-span-8">
             {PROFILE_CHAPTERS.map((chap, idx) => (
               <div key={chap.id} id={chap.id} className="scroll-mt-28">
-                <div className="mag-line flex items-baseline justify-between gap-4">
-                  <span className="font-mono text-xs text-ocean-accent">
-                    {chap.depth}
-                  </span>
-                  <span className="font-mono text-[11px] text-ocean-ink-muted">
-                    0{idx + 1} / 04
-                  </span>
-                </div>
+                <ScrollReadingParagraph>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="ocean-telemetry text-ocean-accent">
+                      {chap.depth}
+                    </span>
+                    <span className="ocean-telemetry text-[11px] text-ocean-ink-muted">
+                      0{idx + 1} / 04
+                    </span>
+                  </div>
 
-                <h2 className="mag-line font-editorial mt-3 text-3xl font-medium text-ocean-ink sm:text-4xl">
-                  {chap.title}
-                </h2>
+                  <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-[2.6rem]">
+                    <span className="italic">{chap.italicLead}</span>{" "}
+                    <span className="font-medium">{chap.restTitle}</span>
+                  </h2>
 
-                <p className="mag-line mt-5 max-w-[65ch] text-base leading-[1.9] text-ocean-ink-muted sm:text-[17px]">
-                  {chap.body}
-                </p>
+                  <p className="ocean-body mt-5 text-ocean-ink-muted">
+                    {chap.body}
+                  </p>
+                </ScrollReadingParagraph>
 
                 {/* Scroll-distorted Curtains.js editorial ocean visual between chapter 2 & 3 */}
                 {idx === 1 && (
@@ -327,8 +355,8 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                       accentHex="#c86446"
                       className="aspect-[16/9] w-full"
                     />
-                    <p className="font-mono mt-3 text-[11px] text-ocean-ink-muted">
-                      Tầng ánh sáng (-26m) · Nơi rùa biển xanh và đàn cá rạn lướt qua khi bạn cuộn xuống sâu hơn.
+                    <p className="ocean-telemetry mt-3 text-[11px] text-ocean-ink-muted">
+                      TẦNG ÁNH SÁNG (-26M) · NƠI RÙA BIỂN XANH VÀ ĐÀN CÁ LƯỚT QUA
                     </p>
                   </div>
                 )}
@@ -341,28 +369,33 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
       </section>
 
       {/* ====================================================================
-          -50M SUBMERSION THRESHOLD (Auto-dives into /projects at scroll end)
+          -50M SUBMERSION THRESHOLD (Explicit Magnetic Wave Link -> /projects)
           ==================================================================== */}
-      <div
-        className="relative z-20 mx-auto flex min-h-[38vh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center"
-      >
-        <p className="font-mono text-xs tracking-[0.26em] text-ocean-accent">
+      <div className="relative z-20 mx-auto flex min-h-[38vh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center">
+        <p className="ocean-telemetry text-ocean-accent">
           CHẠM MỐC -50M · SUBMERSION DIVE
         </p>
-        <OceanLink
-          href="/projects"
-          transitionStyle="submersion"
-          className="font-editorial group mt-3 inline-flex items-center gap-3 text-3xl italic text-ocean-ink transition-opacity hover:opacity-80 sm:text-5xl"
-        >
-          <span>Lặn xuống Hải trình 7 tầng độ sâu</span>
-          <span
-            aria-hidden="true"
-            className="text-ocean-accent transition-transform group-hover:translate-y-1"
-          >
-            ↓
-          </span>
-        </OceanLink>
-        <p className="mt-3 text-xs text-ocean-ink-muted">
+        <div className="mt-4">
+          <MagneticWrap maxPull={4}>
+            <OceanLink
+              href="/projects"
+              transitionStyle="submersion"
+              className="group relative inline-flex items-baseline gap-3 pb-2 font-editorial text-3xl leading-[1.22] text-ocean-ink transition-colors hover:text-ocean-accent sm:text-5xl"
+            >
+              <span>
+                <em className="italic">Lặn xuống</em> Hải trình 7 tầng độ sâu
+              </span>
+              <span
+                aria-hidden="true"
+                className="text-ocean-accent transition-transform duration-300 group-hover:translate-y-1"
+              >
+                ↓
+              </span>
+              <HoverWaveUnderline />
+            </OceanLink>
+          </MagneticWrap>
+        </div>
+        <p className="mt-4 text-sm text-ocean-ink-muted">
           Chạm vào dòng chữ trên để tiến vào Trạm Lặn Hải Lưu (-80m → -3800m).
         </p>
       </div>

@@ -9,24 +9,29 @@ import {
 } from "@/data/portfolio";
 import { useOcean } from "@/context/OceanContext";
 import { OceanLink } from "@/components/ocean/OceanLink";
-import { BlurRevealText } from "@/components/motion/OceanPrimitives";
 import { CurtainsWaveImage } from "@/components/ocean/CurtainsWaveImage";
+import {
+  HoverWaveUnderline,
+  InteractiveQuoteSweep,
+  MagneticWrap,
+  ScrollSentenceHighlight,
+  WaterlineReveal,
+} from "@/components/typography/KineticTypography";
 
 /**
  * Page 10 (`/reflection`): Hành Trình Trồi Lên Mặt Biển (-3800m -> 0m)
  * - Strictly unified deep-ocean dark palette (WCAG >= 7:1 light ink at EVERY scroll position)
- * - ZERO white/cream background flips!
- * - Conveys "surfacing toward sunlight" via smooth overhead volumetric god-rays &
- *   warm golden-cerulean halo shining downward into deep marine blue water.
+ * - Editorial Drop Cap on opening essay + Scroll-Scrubbed Sentence Highlighting
+ * - Centered Serif Italic Quote with oversized hairline quotation mark & Interactive Pointer Light Sweep
+ * - 7-Depth Index with Kinetic Hover Shift (+8px glide, accent numeral illumination, sibling dimming)
  */
 export function ReflectionClient() {
   const { scrollProgress, liveDepthMeters } = useOcean();
   const [haloHovered, setHaloHovered] = useState(false);
+  const [hoveredMilestone, setHoveredMilestone] = useState<string | null>(null);
 
   const p = Math.min(1, Math.max(0, scrollProgress));
-  // Smooth volumetric overhead sunbeam intensity (0.04 at -3800m -> 0.42 near 0m, never washing text out)
   const sunRayOpacity = 0.05 + p * 0.37;
-  // Subtle deep-water hue shift from abyssal indigo to luminous deep cerulean (always dark!)
   const deepWaterShift = p * 0.55;
 
   return (
@@ -57,99 +62,131 @@ export function ReflectionClient() {
       <div className="relative z-20 mx-auto max-w-4xl px-6 pb-24 pt-28 text-[#eef6fa] sm:px-10 sm:pt-36">
         {/* Opening Depth Ascension Header */}
         <header>
-          <p className="font-mono text-xs tracking-[0.24em] text-[#e5ba78]">
+          <p className="ocean-telemetry text-[#e5ba78]">
             {liveDepthMeters === 0 ? "0M" : `-${liveDepthMeters}M`} · HÀNH TRÌNH TRỒI LÊN MẶT BIỂN (-3800M → 0M)
           </p>
 
-          <h1 className="font-editorial mt-4 text-4xl font-normal leading-[1.08] text-[#f5fafc] sm:text-6xl lg:text-[4.25rem]">
-            Tổng kết &amp; Tự đánh giá Hành trình Học tập
-          </h1>
+          <WaterlineReveal
+            as="h1"
+            className="font-editorial mt-4 text-[clamp(2.5rem,5.8vw,4.35rem)] font-normal leading-[1.2] text-[#f5fafc]"
+          >
+            <span className="italic">Tổng kết</span> &amp; Tự đánh giá Hành trình Học tập
+          </WaterlineReveal>
 
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#c6dce8] sm:text-base">
+          <p className="ocean-body mt-5 text-[#c6dce8]">
             Càng cuộn xuống phía dưới, bạn càng rời rãnh sâu -3800m để tiến về
             cửa sổ ánh nắng mặt biển 0m — nơi tư duy Nhân học hòa quyện cùng
             năng lực công nghệ số và trí tuệ nhân tạo có trách nhiệm.
           </p>
         </header>
 
-        {/* Continuous Borderless Editorial Essay (ZERO cards) */}
+        {/* Continuous Borderless Editorial Essay (Drop Cap on first section + Scroll-Scrubbed Highlight) */}
         <div className="mt-20 space-y-20">
-          {REFLECTION_SECTIONS.map((sec, idx) => (
-            <article key={sec.id} className="space-y-4">
-              <p className="font-mono text-[11px] tracking-[0.2em] text-[#7ed6e3]">
-                0{idx + 1} · {sec.depthTag}
-              </p>
+          {REFLECTION_SECTIONS.map((sec, idx) => {
+            const words = sec.title.split(" ");
+            const lead = words.slice(0, 3).join(" ");
+            const rest = words.slice(3).join(" ");
 
-              <h2 className="font-editorial text-3xl font-medium leading-snug text-[#f4f9fc] sm:text-4xl">
-                {sec.title}
-              </h2>
+            return (
+              <article key={sec.id} className="space-y-4">
+                <p className="ocean-telemetry text-[#7ed6e3]">
+                  0{idx + 1} · {sec.depthTag}
+                </p>
 
-              <p className="max-w-[66ch] text-base leading-[1.92] text-[#d6e7f1] sm:text-[17px]">
-                {sec.body}
-              </p>
+                <h2 className="font-editorial text-3xl font-normal leading-[1.22] text-[#f4f9fc] sm:text-[2.5rem]">
+                  <span className="italic">{lead}</span>
+                  {rest ? (
+                    <>
+                      {" "}
+                      <span className="font-medium">{rest}</span>
+                    </>
+                  ) : null}
+                </h2>
 
-              {idx === 1 && (
-                <div className="py-8">
-                  <CurtainsWaveImage
-                    src={BIOMES.ascent.imagePath}
-                    alt="Ánh bình minh xuyên mặt biển từ dưới nước nhìn lên"
-                    topHex="#ffe8c2"
-                    bottomHex="#174c63"
-                    accentHex="#e0a96d"
-                    className="aspect-[16/9] w-full"
-                  />
-                </div>
-              )}
-
-              {idx < REFLECTION_SECTIONS.length - 1 && (
-                <div
-                  aria-hidden="true"
-                  className="mt-12 h-px w-full bg-white/15"
+                <ScrollSentenceHighlight
+                  text={sec.body}
+                  dropCap={idx === 0}
+                  className="text-[#d8eaf4]"
                 />
-              )}
-            </article>
-          ))}
+
+                {idx === 1 && (
+                  <div className="py-8">
+                    <CurtainsWaveImage
+                      src={BIOMES.ascent.imagePath}
+                      alt="Ánh bình minh xuyên mặt biển từ dưới nước nhìn lên"
+                      topHex="#ffe8c2"
+                      bottomHex="#174c63"
+                      accentHex="#e0a96d"
+                      className="aspect-[16/9] w-full"
+                    />
+                  </div>
+                )}
+
+                {idx < REFLECTION_SECTIONS.length - 1 && (
+                  <div
+                    aria-hidden="true"
+                    className="mt-12 h-px w-full bg-white/15"
+                  />
+                )}
+              </article>
+            );
+          })}
         </div>
 
-        {/* Quiet 7-Depth Synthesis Index (flat links, crisp high contrast) */}
+        {/* 7-Depth Synthesis Index with Kinetic Hover Shift (+8px glide + accent glow + sibling dim to 0.4) */}
         <section className="mt-24 border-t border-white/20 pt-12">
-          <p className="font-mono text-[11px] tracking-[0.22em] text-[#e5ba78]">
+          <p className="ocean-telemetry text-[#e5ba78]">
             BẢY DẤU MỐC ĐỘ SÂU ĐÃ ĐI QUA
           </p>
-          <div className="mt-6 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-            {PROJECTS.map((project) => (
-              <OceanLink
-                key={project.slug}
-                href={project.route}
-                transitionStyle="current"
-                className="group flex items-baseline justify-between gap-4 border-b border-white/15 pb-2.5 text-sm text-[#e8f4fa] transition-colors hover:border-[#7ed6e3]/50 hover:text-white"
-              >
-                <span className="font-medium">{project.shortTitle}</span>
-                <span className="font-mono text-xs text-[#9ec7d8]">
-                  {project.depthLabel}
-                </span>
-              </OceanLink>
-            ))}
+          <div className="mt-6 grid gap-x-10 gap-y-3 sm:grid-cols-2">
+            {PROJECTS.map((project) => {
+              const isActive = hoveredMilestone === project.slug;
+              const isDimmed = hoveredMilestone !== null && !isActive;
+
+              return (
+                <OceanLink
+                  key={project.slug}
+                  href={project.route}
+                  transitionStyle="current"
+                  onMouseEnter={() => setHoveredMilestone(project.slug)}
+                  onMouseLeave={() => setHoveredMilestone(null)}
+                  onFocus={() => setHoveredMilestone(project.slug)}
+                  onBlur={() => setHoveredMilestone(null)}
+                  className={`group flex items-baseline justify-between gap-4 border-b border-white/15 py-3 text-[15px] transition-all duration-300 ease-out ${
+                    isActive
+                      ? "translate-x-2 border-[#e5ba78]/55 text-white"
+                      : isDimmed
+                        ? "opacity-40 text-[#d8eaf4]"
+                        : "text-[#e8f4fa]"
+                  }`}
+                >
+                  <span className="font-medium leading-snug">
+                    <span className="font-mono mr-2 text-[11px] tabular-nums text-[#8ab4c8]">
+                      0{project.order}
+                    </span>
+                    {project.shortTitle}
+                  </span>
+                  <span
+                    className={`font-mono shrink-0 text-xs tabular-nums transition-colors duration-300 ${
+                      isActive ? "font-semibold text-[#e5ba78]" : "text-[#9ec7d8]"
+                    }`}
+                  >
+                    {project.depthLabel}
+                  </span>
+                </OceanLink>
+              );
+            })}
           </div>
         </section>
 
-        {/* Closing Large-Scale Editorial Motto */}
-        <section className="mt-28 text-center">
-          <blockquote className="font-editorial mx-auto max-w-3xl text-3xl italic font-normal leading-snug text-[#f7fbfe] sm:text-5xl">
-            <BlurRevealText
-              text={`“${STUDENT_PROFILE.motto}”`}
-              delayMs={55}
-              className="justify-center"
-            />
-          </blockquote>
-          <p className="font-mono mt-4 text-xs text-[#b7d3e2]">
-            {STUDENT_PROFILE.fullName} · {STUDENT_PROFILE.major} ({STUDENT_PROFILE.className}) ·{" "}
-            {STUDENT_PROFILE.universityShort}
-          </p>
-        </section>
+        {/* Closing Full-Width Centered Serif Italic Quote + Interactive Pointer Light Sweep */}
+        <InteractiveQuoteSweep
+          quote={STUDENT_PROFILE.motto}
+          attribution={`${STUDENT_PROFILE.fullName} · ${STUDENT_PROFILE.major} (${STUDENT_PROFILE.className}) · ${STUDENT_PROFILE.universityShort}`}
+        />
 
-        {/* Single Gesture Finale Touchpoint (Flat borderless text + sunlit ripple halo -> Home) */}
-        <div className="mt-24 flex flex-col items-center justify-center py-10 text-center">
+        {/* Single Gesture Finale Touchpoint (Magnetic + 1px SVG Wave -> Home) */}
+        <div className="mt-16 flex flex-col items-center justify-center py-10 text-center">
           <div className="relative inline-flex items-center justify-center">
             <span
               aria-hidden="true"
@@ -162,20 +199,23 @@ export function ReflectionClient() {
               }}
             />
 
-            <OceanLink
-              href="/"
-              transitionStyle="tide"
-              onMouseEnter={() => setHaloHovered(true)}
-              onMouseLeave={() => setHaloHovered(false)}
-              className="relative z-10 inline-flex items-baseline gap-3 tracking-wide text-[#f7fbfe] transition-transform duration-500 hover:scale-[1.03]"
-            >
-              <span className="font-editorial text-3xl italic sm:text-5xl">
-                Trồi lên mặt biển
-              </span>
-              <span className="font-mono text-xl font-medium tracking-wider text-[#e5ba78] sm:text-2xl">
-                · 0m
-              </span>
-            </OceanLink>
+            <MagneticWrap maxPull={4}>
+              <OceanLink
+                href="/"
+                transitionStyle="tide"
+                onMouseEnter={() => setHaloHovered(true)}
+                onMouseLeave={() => setHaloHovered(false)}
+                className="group relative z-10 inline-flex items-baseline gap-3 pb-2 tracking-wide text-[#f7fbfe] transition-transform duration-500"
+              >
+                <span className="font-editorial text-3xl italic leading-[1.2] sm:text-5xl">
+                  Trồi lên mặt biển
+                </span>
+                <span className="font-mono text-xl font-medium tabular-nums tracking-wider text-[#e5ba78] sm:text-2xl">
+                  · 0m
+                </span>
+                <HoverWaveUnderline stroke="#e5ba78" />
+              </OceanLink>
+            </MagneticWrap>
           </div>
         </div>
       </div>

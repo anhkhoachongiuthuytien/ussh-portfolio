@@ -207,7 +207,98 @@ body {
 
 .font-editorial {
   font-family: var(--font-serif);
-  letter-spacing: -0.018em;
+  letter-spacing: -0.014em;
+  line-height: 1.2;
+}
+
+.ocean-body {
+  font-family: var(--font-sans);
+  font-size: clamp(1.0625rem, 1.03rem + 0.14vw, 1.125rem);
+  line-height: 1.75;
+  max-width: 62ch;
+}
+
+.ocean-telemetry {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
+  font-size: 0.72rem;
+}
+
+/* Absolute Vietnamese diacritic protection for overflow-hidden reveal masks (ậ, ế, ồ, ử, ợ) */
+.vn-mask-clip {
+  display: inline-block;
+  overflow: hidden;
+  padding-top: 0.16em;
+  padding-bottom: 0.18em;
+  margin-top: -0.16em;
+  margin-bottom: -0.18em;
+  vertical-align: bottom;
+}
+
+/* Subtle sunlit caustic refraction sheen across Hero display letters (preserves WCAG >= 7:1) */
+@keyframes caustic-text-sheen {
+  0% {
+    background-position: 180% 50%;
+  }
+  100% {
+    background-position: -80% 50%;
+  }
+}
+
+.caustic-sheen-text {
+  background-image: linear-gradient(
+    108deg,
+    #0a2234 0%,
+    #0a2234 38%,
+    #1c6884 48%,
+    #358ca4 51%,
+    #16516d 55%,
+    #0a2234 65%,
+    #0a2234 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: caustic-text-sheen 7.5s ease-in-out infinite;
+}
+
+/* Ghost outlined depth numerals behind /projects specimens */
+.ocean-ghost-numeral {
+  font-family: var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  line-height: 1.12;
+  user-select: none;
+}
+
+/* Editorial Drop Cap for /reflection opening narrative (safe Vietnamese spacing) */
+.editorial-drop-cap::first-letter {
+  font-family: var(--font-serif);
+  float: left;
+  font-size: 4.15rem;
+  font-weight: 400;
+  line-height: 0.92;
+  padding-top: 0.08em;
+  padding-right: 0.16em;
+  padding-bottom: 0.04em;
+  color: var(--biome-accent);
+}
+
+/* 1px SVG wave draw micro-interaction for links */
+.ocean-wave-path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .ocean-wave-path,
+.group:focus-visible .ocean-wave-path,
+a:hover > .ocean-wave-svg .ocean-wave-path,
+a:focus-visible > .ocean-wave-svg .ocean-wave-path {
+  stroke-dashoffset: 0;
 }
 
 /* Subtle non-card translucent corridor for Drive iframe & reading zones */
@@ -323,6 +414,14 @@ header a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .caustic-sheen-text {
+    animation: none !important;
+    background-image: none !important;
+    color: var(--biome-ink) !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+  }
+
   *,
   *::before,
   *::after {
