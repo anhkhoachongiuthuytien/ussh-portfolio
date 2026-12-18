@@ -67,9 +67,13 @@ function WaveDivider() {
       aria-hidden="true"
     >
       <path
+        data-home-wave-draw="true"
+        pathLength={1}
         d="M0 6 Q 37.5 1, 75 6 T 150 6 T 225 6 T 300 6 T 375 6 T 450 6 T 525 6 T 600 6"
         stroke="currentColor"
-        strokeWidth="1"
+        strokeWidth="1.15"
+        strokeDasharray="1"
+        strokeDashoffset="0"
       />
     </svg>
   );
@@ -86,6 +90,9 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
 
   useEffect(() => {
     if (!rootRef.current) return;
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     const ctx = gsap.context(() => {
       PROFILE_CHAPTERS.forEach((chap, idx) => {
@@ -99,6 +106,212 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           onEnterBack: () => setActiveChapterIdx(idx),
         });
       });
+
+      if (reduced) return;
+
+      // 1. Surface Buoyancy Hero Submersion Scrub (distinct signature for `/`)
+      const heroEl = rootRef.current?.querySelector<HTMLElement>(
+        "[data-home-hero]"
+      );
+      if (heroEl) {
+        gsap.to("[data-home-hero-copy]", {
+          y: -54,
+          scale: 0.965,
+          opacity: 0.22,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom 28%",
+            scrub: 0.65,
+          },
+        });
+
+        gsap.to("[data-home-hero-motto]", {
+          y: -86,
+          opacity: 0.12,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "bottom 35%",
+            scrub: 0.75,
+          },
+        });
+
+        gsap.to("[data-home-wave-thread]", {
+          scaleY: 1.65,
+          y: 18,
+          opacity: 0.1,
+          transformOrigin: "top center",
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top top",
+            end: "45% top",
+            scrub: 0.5,
+          },
+        });
+      }
+
+      // 2. Two-Layer Portrait Depth-of-Field Parallax inside sticky PLATE 01
+      const upperBand = rootRef.current?.querySelector<HTMLElement>(
+        "[data-home-upper-band]"
+      );
+      if (upperBand) {
+        gsap.fromTo(
+          "[data-home-plate-bg]",
+          { yPercent: -6, scale: 1.12 },
+          {
+            yPercent: 7,
+            scale: 1.05,
+            ease: "none",
+            scrollTrigger: {
+              trigger: upperBand,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          "[data-home-plate-fg]",
+          { yPercent: 3.5 },
+          {
+            yPercent: -3.5,
+            ease: "none",
+            scrollTrigger: {
+              trigger: upperBand,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      // 3. Oversized Metrics Band — Hairline Rule Draw + Staggered Buoyancy Lift
+      const metricsBand = rootRef.current?.querySelector<HTMLElement>(
+        "[data-home-metrics]"
+      );
+      if (metricsBand) {
+        gsap.fromTo(
+          "[data-home-metric-rule]",
+          { scaleX: 0, transformOrigin: "left center" },
+          {
+            scaleX: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: metricsBand,
+              start: "top 86%",
+              end: "top 44%",
+              scrub: 0.65,
+            },
+          }
+        );
+
+        const metricCols = metricsBand.querySelectorAll<HTMLElement>(
+          "[data-home-metric-col]"
+        );
+        metricCols.forEach((col, i) => {
+          gsap.fromTo(
+            col,
+            { y: 24 + i * 14, opacity: 0.35 },
+            {
+              y: 0,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: metricsBand,
+                start: "top 88%",
+                end: "top 48%",
+                scrub: 0.7,
+              },
+            }
+          );
+        });
+      }
+
+      // 4. Lower Asymmetric Chapters — Counter-Buoyancy Editorial Parallax
+      const lowerBand = rootRef.current?.querySelector<HTMLElement>(
+        "[data-home-lower-band]"
+      );
+      if (lowerBand && window.innerWidth >= 1024) {
+        gsap.fromTo(
+          "[data-home-chap-3]",
+          { y: 28 },
+          {
+            y: -16,
+            ease: "none",
+            scrollTrigger: {
+              trigger: lowerBand,
+              start: "top 85%",
+              end: "bottom 25%",
+              scrub: 0.85,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          "[data-home-chap-4]",
+          { y: 58 },
+          {
+            y: -26,
+            ease: "none",
+            scrollTrigger: {
+              trigger: lowerBand,
+              start: "top 85%",
+              end: "bottom 25%",
+              scrub: 0.85,
+            },
+          }
+        );
+      }
+
+      // 5. Scroll-Drawn Sine Wave Divider
+      const wavePath = rootRef.current?.querySelector<SVGPathElement>(
+        "[data-home-wave-draw]"
+      );
+      if (wavePath) {
+        gsap.fromTo(
+          wavePath,
+          { strokeDashoffset: 1 },
+          {
+            strokeDashoffset: 0,
+            ease: "none",
+            scrollTrigger: {
+              trigger: wavePath,
+              start: "top 88%",
+              end: "top 42%",
+              scrub: 0.6,
+            },
+          }
+        );
+      }
+
+      // 6. -50m Submersion CTA Gentle Buoyancy Rise
+      const diveCta = rootRef.current?.querySelector<HTMLElement>(
+        "[data-home-dive-cta]"
+      );
+      if (diveCta) {
+        gsap.fromTo(
+          diveCta,
+          { y: 34, scale: 0.95, opacity: 0.45 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: diveCta,
+              start: "top 92%",
+              end: "top 58%",
+              scrub: 0.7,
+            },
+          }
+        );
+      }
     }, rootRef);
 
     return () => {
@@ -156,6 +369,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           100VH OPENING — INTERACTIVE POINTER-TILTED SUNBEAMS + BUOYANCY TITLE
           ==================================================================== */}
       <section
+        data-home-hero="true"
         onPointerMove={handleHeroPointerMove}
         onPointerLeave={handleHeroPointerLeave}
         className="relative flex min-h-screen flex-col justify-between overflow-hidden px-6 pb-10 pt-28 sm:px-10"
@@ -204,49 +418,54 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
             }}
           />
 
-          {/* Oceanographic Telemetry Character Decode Eyebrow */}
-          <TelemetryDecode
-            text="25031116 · K70-NH · NHÂN HỌC · USSH"
-            className="text-ocean-accent"
-          />
-
-          {/* Hero Staggered 2-Line Display: Italic Editorial Lead + Unbroken Full Vietnamese Name */}
-          <BuoyancyLineReveal
-            causticSheen="light"
-            className="mt-4 font-normal text-ocean-ink"
-            lines={[
-              {
-                text: "Hồ sơ học tập",
-                italic: true,
-                className:
-                  "text-[clamp(1.65rem,3vw,2.55rem)] opacity-85",
-              },
-              {
-                text: STUDENT_PROFILE.fullName,
-                italic: false,
-                className:
-                  "mt-1 text-[clamp(3rem,6.6vw,6.35rem)] sm:pl-10 lg:pl-16",
-              },
-            ]}
-          />
-
-          <div className="mt-6 flex max-w-2xl items-center gap-3 text-[15px] leading-relaxed tracking-[0.02em] text-ocean-ink-muted sm:text-base">
-            <img
-              src={assetPath(STUDENT_PROFILE.usshLogoPath)}
-              alt="Logo Trường ĐH Khoa học Xã hội và Nhân văn – ĐHQGHN"
-              className="h-7 w-7 shrink-0 rounded-full object-contain shadow-sm sm:h-8 sm:w-8"
+          <div data-home-hero-copy="true" className="will-change-transform">
+            {/* Oceanographic Telemetry Character Decode Eyebrow */}
+            <TelemetryDecode
+              text="25031116 · K70-NH · NHÂN HỌC · USSH"
+              className="text-ocean-accent"
             />
-            <p>
-              {STUDENT_PROFILE.major} · {STUDENT_PROFILE.className} ·{" "}
-              {STUDENT_PROFILE.university}
+
+            {/* Hero Staggered 2-Line Display: Italic Editorial Lead + Unbroken Full Vietnamese Name */}
+            <BuoyancyLineReveal
+              causticSheen="light"
+              className="mt-4 font-normal text-ocean-ink"
+              lines={[
+                {
+                  text: "Hồ sơ học tập",
+                  italic: true,
+                  className:
+                    "text-[clamp(1.65rem,3vw,2.55rem)] opacity-85",
+                },
+                {
+                  text: STUDENT_PROFILE.fullName,
+                  italic: false,
+                  className:
+                    "mt-1 text-[clamp(3rem,6.6vw,6.35rem)] sm:pl-10 lg:pl-16",
+                },
+              ]}
+            />
+
+            <div className="mt-6 flex max-w-2xl items-center gap-3 text-[15px] leading-relaxed tracking-[0.02em] text-ocean-ink-muted sm:text-base">
+              <img
+                src={assetPath(STUDENT_PROFILE.usshLogoPath)}
+                alt="Logo Trường ĐH Khoa học Xã hội và Nhân văn – ĐHQGHN"
+                className="h-7 w-7 shrink-0 rounded-full object-contain shadow-sm sm:h-8 sm:w-8"
+              />
+              <p>
+                {STUDENT_PROFILE.major} · {STUDENT_PROFILE.className} ·{" "}
+                {STUDENT_PROFILE.university}
+              </p>
+            </div>
+
+            <p className="ocean-telemetry mt-2 text-ocean-ink-muted/85">
+              0M MẶT BIỂN · {STUDENT_PROFILE.courseName} ({STUDENT_PROFILE.courseClass})
             </p>
           </div>
 
-          <p className="ocean-telemetry mt-2 text-ocean-ink-muted/85">
-            0M MẶT BIỂN · {STUDENT_PROFILE.courseName} ({STUDENT_PROFILE.courseClass})
-          </p>
-
-          <blockquote className="font-editorial mt-10 max-w-3xl text-2xl italic leading-[1.32] text-ocean-ink sm:text-[2.15rem]">
+          <blockquote
+            data-home-hero-motto="true"
+            className="font-editorial mt-10 max-w-3xl text-2xl italic leading-[1.32] text-ocean-ink will-change-transform sm:text-[2.15rem]"
+          >
             <BlurRevealText
               text={`“${STUDENT_PROFILE.motto}”`}
               delayMs={55}
@@ -255,7 +474,10 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
         </div>
 
         {/* Hairline vertical wave thread signaling scroll to dive */}
-        <div className="relative z-20 mx-auto flex flex-col items-center gap-3 text-center">
+        <div
+          data-home-wave-thread="true"
+          className="relative z-20 mx-auto flex flex-col items-center gap-3 text-center will-change-transform"
+        >
           <span className="ocean-telemetry text-[10px] text-ocean-ink-muted">
             CUỘN XUỐNG ĐỂ LẶN · 0M → -50M
           </span>
@@ -279,7 +501,10 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           UPPER PROFILE BAND: GLASS TELEMETRY DOSSIER (LEFT) + CHAPTERS 01-02
           INTERWOVEN WITH OVERSIZED JOURNEY METRICS (RIGHT)
           ==================================================================== */}
-      <section className="relative z-20 mx-auto max-w-6xl px-6 pt-12 pb-16 sm:px-10 lg:pt-18 lg:pb-20">
+      <section
+        data-home-upper-band="true"
+        className="relative z-20 mx-auto max-w-6xl px-6 pt-12 pb-16 sm:px-10 lg:pt-18 lg:pb-20"
+      >
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left Sticky Column: Frosted Glass Student Telemetry Card + Portrait Cutout */}
           <div className="lg:col-span-4">
@@ -316,10 +541,11 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                 >
                   <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-ocean-border/60 shadow-[0_18px_40px_-24px_rgba(10,31,46,0.32)]">
                     <img
+                      data-home-plate-bg="true"
                       src={assetPath("/images/biomes/home-plate-01.jpg")}
                       alt=""
                       aria-hidden="true"
-                      className="h-full w-full scale-105 object-cover object-center opacity-75"
+                      className="h-full w-full scale-105 object-cover object-center opacity-75 will-change-transform"
                     />
                     <div
                       aria-hidden="true"
@@ -332,10 +558,11 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
 
                     {!avatarFailed && (
                       <img
+                        data-home-plate-fg="true"
                         src={assetPath(STUDENT_PROFILE.avatarPath)}
                         alt={`Chân dung ${STUDENT_PROFILE.fullName}`}
                         onError={() => setAvatarFailed(true)}
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top drop-shadow-[0_10px_22px_rgba(8,30,44,0.28)]"
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top drop-shadow-[0_10px_22px_rgba(8,30,44,0.28)] will-change-transform"
                       />
                     )}
                     <div
@@ -464,11 +691,22 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
 
             {/* Oversized Journey Metrics Band interwoven inside right editorial flow */}
             <div
+              data-home-metrics="true"
               aria-label="Chỉ số hành trình đại dương"
-              className="my-14 border-y border-ocean-border-strong/80 py-9"
+              className="relative my-14 py-9"
             >
+              <div
+                data-home-metric-rule="true"
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-px bg-ocean-border-strong/80"
+              />
+              <div
+                data-home-metric-rule="true"
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-px bg-ocean-border-strong/80"
+              />
               <div className="grid grid-cols-3 gap-4 sm:gap-8">
-                <div>
+                <div data-home-metric-col="true" className="will-change-transform">
                   <TabularRollingCounter
                     target={7}
                     padZero={2}
@@ -478,7 +716,10 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                     BÀI TẬP
                   </p>
                 </div>
-                <div className="border-l border-ocean-border pl-4 sm:pl-8">
+                <div
+                  data-home-metric-col="true"
+                  className="border-l border-ocean-border pl-4 will-change-transform sm:pl-8"
+                >
                   <TabularRollingCounter
                     target={10}
                     padZero={2}
@@ -488,7 +729,10 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
                     TẦNG BIỂN
                   </p>
                 </div>
-                <div className="border-l border-ocean-border pl-4 sm:pl-8">
+                <div
+                  data-home-metric-col="true"
+                  className="border-l border-ocean-border pl-4 will-change-transform sm:pl-8"
+                >
                   <TabularRollingCounter
                     target={3800}
                     prefix="-"
@@ -541,10 +785,17 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
       {/* ====================================================================
           LOWER ASYMMETRIC EDITORIAL BAND (Chapters 03 & 04 — No 2-Col Clone)
           ==================================================================== */}
-      <section className="relative z-20 mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:py-22">
+      <section
+        data-home-lower-band="true"
+        className="relative z-20 mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:py-22"
+      >
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Chapter 03: Compact left editorial note */}
-          <div id={PROFILE_CHAPTERS[2].id} className="scroll-mt-28 lg:col-span-5">
+          <div
+            id={PROFILE_CHAPTERS[2].id}
+            data-home-chap-3="true"
+            className="scroll-mt-28 will-change-transform lg:col-span-5"
+          >
             <ScrollReadingParagraph>
               <div className="flex items-baseline justify-between gap-4">
                 <span className="ocean-telemetry text-ocean-accent">
@@ -567,7 +818,8 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           {/* Chapter 04: Offset deeper right exhibition statement */}
           <div
             id={PROFILE_CHAPTERS[3].id}
-            className="scroll-mt-28 border-t border-ocean-border pt-10 lg:col-span-7 lg:mt-10 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0"
+            data-home-chap-4="true"
+            className="scroll-mt-28 border-t border-ocean-border pt-10 will-change-transform lg:col-span-7 lg:mt-10 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0"
           >
             <ScrollReadingParagraph>
               <div className="flex items-baseline justify-between gap-4">
@@ -594,7 +846,10 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
       {/* ====================================================================
           -50M SUBMERSION THRESHOLD (Explicit Magnetic Wave Link -> /projects)
           ==================================================================== */}
-      <div className="relative z-20 mx-auto flex min-h-[34vh] max-w-4xl flex-col items-center justify-center px-6 pb-20 pt-4 text-center">
+      <div
+        data-home-dive-cta="true"
+        className="relative z-20 mx-auto flex min-h-[34vh] max-w-4xl flex-col items-center justify-center px-6 pb-20 pt-4 text-center will-change-transform"
+      >
         <p className="ocean-telemetry text-ocean-accent">
           CHẠM MỐC -50M · SUBMERSION DIVE
         </p>

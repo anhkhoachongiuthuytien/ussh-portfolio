@@ -60,30 +60,158 @@ export function ReflectionClient() {
   const [haloHovered, setHaloHovered] = useState(false);
   const [hoveredMilestone, setHoveredMilestone] = useState<string | null>(null);
   const [scrollMilestone, setScrollMilestone] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const milestoneSectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const el = milestoneSectionRef.current;
-    if (!el) return;
+    const root = rootRef.current;
+    if (!root) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top 75%",
-        end: "bottom 35%",
-        scrub: true,
-        onUpdate: (self) => {
-          const idx = Math.min(
-            PROJECTS.length - 1,
-            Math.max(0, Math.floor(self.progress * PROJECTS.length))
-          );
-          setScrollMilestone(PROJECTS[idx]?.slug ?? null);
-        },
-        onLeave: () => setScrollMilestone(null),
-        onLeaveBack: () => setScrollMilestone(null),
-      });
-    }, milestoneSectionRef);
+      // 1. Auto-sweep the 7-depth milestone logbook on scroll
+      const msEl = milestoneSectionRef.current;
+      if (msEl) {
+        ScrollTrigger.create({
+          trigger: msEl,
+          start: "top 75%",
+          end: "bottom 35%",
+          scrub: true,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              PROJECTS.length - 1,
+              Math.max(0, Math.floor(self.progress * PROJECTS.length))
+            );
+            setScrollMilestone(PROJECTS[idx]?.slug ?? null);
+          },
+          onLeave: () => setScrollMilestone(null),
+          onLeaveBack: () => setScrollMilestone(null),
+        });
+      }
+
+      // 2. Opening Hero Ascension Drift
+      const heroEl = root.querySelector<HTMLElement>("[data-ref-hero]");
+      if (heroEl) {
+        gsap.to("[data-ref-hero-copy]", {
+          y: -44,
+          opacity: 0.35,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroEl,
+            start: "top 16%",
+            end: "bottom 10%",
+            scrub: 0.7,
+          },
+        });
+      }
+
+      // 3. Anthropology Dual-Lens Counter-Glide (Sa Pa vs. Quảng Ngãi)
+      const lensBand = root.querySelector<HTMLElement>("[data-ref-lenses]");
+      if (lensBand && window.innerWidth >= 640) {
+        gsap.fromTo(
+          "[data-ref-lens-0]",
+          { y: 34 },
+          {
+            y: -12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: lensBand,
+              start: "top 90%",
+              end: "bottom 25%",
+              scrub: 0.75,
+            },
+          }
+        );
+        gsap.fromTo(
+          "[data-ref-lens-1]",
+          { y: 64 },
+          {
+            y: -22,
+            ease: "none",
+            scrollTrigger: {
+              trigger: lensBand,
+              start: "top 90%",
+              end: "bottom 25%",
+              scrub: 0.85,
+            },
+          }
+        );
+      }
+
+      // 4. Asymmetric Horizon Spread (Chapters 03 & 04 Rising Buoyancy)
+      const horizonBand = root.querySelector<HTMLElement>("[data-ref-horizon]");
+      if (horizonBand && window.innerWidth >= 1024) {
+        gsap.fromTo(
+          "[data-ref-chap-3]",
+          { y: 36 },
+          {
+            y: -16,
+            ease: "none",
+            scrollTrigger: {
+              trigger: horizonBand,
+              start: "top 88%",
+              end: "bottom 24%",
+              scrub: 0.8,
+            },
+          }
+        );
+        gsap.fromTo(
+          "[data-ref-chap-4]",
+          { y: 68 },
+          {
+            y: -26,
+            ease: "none",
+            scrollTrigger: {
+              trigger: horizonBand,
+              start: "top 88%",
+              end: "bottom 24%",
+              scrub: 0.85,
+            },
+          }
+        );
+      }
+
+      // 5. Closing Quote Sunburst Immersion & 0m Ascent Finale
+      const quoteWrap = root.querySelector<HTMLElement>("[data-ref-quote]");
+      if (quoteWrap) {
+        gsap.fromTo(
+          quoteWrap,
+          { y: 48, scale: 0.94, opacity: 0.38 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: quoteWrap,
+              start: "top 92%",
+              end: "center 56%",
+              scrub: 0.7,
+            },
+          }
+        );
+      }
+
+      const finaleEl = root.querySelector<HTMLElement>("[data-ref-finale]");
+      if (finaleEl) {
+        gsap.fromTo(
+          finaleEl,
+          { y: 30, scale: 0.94, opacity: 0.45 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: finaleEl,
+              start: "top 94%",
+              end: "top 64%",
+              scrub: 0.65,
+            },
+          }
+        );
+      }
+    }, rootRef);
 
     return () => ctx.revert();
   }, []);
@@ -100,7 +228,7 @@ export function ReflectionClient() {
   const [sec1, sec2, sec3, sec4] = REFLECTION_SECTIONS;
 
   return (
-    <div className="relative min-h-screen overflow-x-clip">
+    <div ref={rootRef} className="relative min-h-screen overflow-x-clip">
       {/* Subtle deep-abyss -> deep-cerulean underwater tone shift (always dark, never white/cream) */}
       <div
         aria-hidden="true"
@@ -125,15 +253,19 @@ export function ReflectionClient() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-[2] h-[68vh]"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[2] h-[68vh] origin-top will-change-transform"
         style={{
           background:
-            "repeating-conic-gradient(from 156deg at 50% -18%, rgba(255, 232, 184, 0.22) 0deg 4deg, transparent 4deg 11deg, rgba(126, 214, 227, 0.16) 11deg 15deg, transparent 15deg 23deg)",
+            "repeating-conic-gradient(from 156deg at 50% -18%, rgba(255, 232, 184, 0.24) 0deg 4deg, transparent 4deg 11deg, rgba(126, 214, 227, 0.18) 11deg 15deg, transparent 15deg 23deg)",
           maskImage:
             "linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.38) 54%, transparent 100%)",
           WebkitMaskImage:
             "linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.38) 54%, transparent 100%)",
-          opacity: 0.06 + p * 0.44,
+          opacity: 0.08 + p * 0.46,
+          transform: `scale(${(0.92 + p * 0.24).toFixed(3)}) rotate(${(
+            -3.5 +
+            p * 7
+          ).toFixed(2)}deg)`,
           mixBlendMode: "screen",
         }}
       />
@@ -142,45 +274,47 @@ export function ReflectionClient() {
         {/* ==================================================================
             OPENING DEPTH ASCENSION HERO + 4-PILLAR SYNTHESIS STRIP
            ================================================================== */}
-        <header>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="ocean-telemetry text-[#e5ba78]">
-              {liveDepthMeters === 0 ? "0M" : `-${liveDepthMeters}M`} · HÀNH TRÌNH TRỒI LÊN MẶT BIỂN (-3800M → 0M)
-            </p>
-            <div className="inline-flex items-center gap-2">
-              <img
-                src={assetPath(STUDENT_PROFILE.usshLogoPath)}
-                alt="Logo USSH – ĐHQGHN"
-                className="h-5 w-5 rounded-full bg-white/90 object-contain p-[1px]"
-              />
-              <span className="ocean-telemetry text-[10.5px] text-[#a7cadb]">
-                {STUDENT_PROFILE.studentId} · {STUDENT_PROFILE.className} · USSH
-              </span>
+        <header data-ref-hero="true">
+          <div data-ref-hero-copy="true" className="will-change-transform">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="ocean-telemetry text-[#e5ba78]">
+                {liveDepthMeters === 0 ? "0M" : `-${liveDepthMeters}M`} · HÀNH TRÌNH TRỒI LÊN MẶT BIỂN (-3800M → 0M)
+              </p>
+              <div className="inline-flex items-center gap-2">
+                <img
+                  src={assetPath(STUDENT_PROFILE.usshLogoPath)}
+                  alt="Logo USSH – ĐHQGHN"
+                  className="h-5 w-5 rounded-full bg-white/90 object-contain p-[1px]"
+                />
+                <span className="ocean-telemetry text-[10.5px] text-[#a7cadb]">
+                  {STUDENT_PROFILE.studentId} · {STUDENT_PROFILE.className} · USSH
+                </span>
+              </div>
             </div>
+
+            <BuoyancyLineReveal
+              className="mt-5 font-normal text-[#f5fafc]"
+              lines={[
+                {
+                  text: "Tổng kết & Tự đánh giá",
+                  italic: true,
+                  className: "text-[clamp(2.3rem,5.2vw,4.15rem)] text-[#f5fafc]/95",
+                },
+                {
+                  text: "Hành trình Học tập",
+                  italic: false,
+                  className:
+                    "mt-1 text-[clamp(2.6rem,5.8vw,4.65rem)] sm:pl-12 lg:pl-20",
+                },
+              ]}
+            />
+
+            <p className="ocean-body mt-6 text-[#c6dce8] sm:pl-12 lg:pl-20">
+              Càng cuộn xuống phía dưới, bạn càng rời rãnh sâu -3800m để tiến về
+              cửa sổ ánh nắng mặt biển 0m — nơi tư duy Nhân học hòa quyện cùng
+              năng lực công nghệ số và trí tuệ nhân tạo có trách nhiệm.
+            </p>
           </div>
-
-          <BuoyancyLineReveal
-            className="mt-5 font-normal text-[#f5fafc]"
-            lines={[
-              {
-                text: "Tổng kết & Tự đánh giá",
-                italic: true,
-                className: "text-[clamp(2.3rem,5.2vw,4.15rem)] text-[#f5fafc]/95",
-              },
-              {
-                text: "Hành trình Học tập",
-                italic: false,
-                className:
-                  "mt-1 text-[clamp(2.6rem,5.8vw,4.65rem)] sm:pl-12 lg:pl-20",
-              },
-            ]}
-          />
-
-          <p className="ocean-body mt-6 text-[#c6dce8] sm:pl-12 lg:pl-20">
-            Càng cuộn xuống phía dưới, bạn càng rời rãnh sâu -3800m để tiến về
-            cửa sổ ánh nắng mặt biển 0m — nơi tư duy Nhân học hòa quyện cùng
-            năng lực công nghệ số và trí tuệ nhân tạo có trách nhiệm.
-          </p>
 
           {/* Subtle Live Ascent Progress Hairline (-3800m -> 0m) */}
           <div className="mt-10 space-y-2">
@@ -297,12 +431,14 @@ export function ReflectionClient() {
                 className="text-[#d8eaf4]"
               />
 
-              {/* Dual-Lens Fieldwork Synthesis Cards */}
-              <OceanReveal className="grid gap-4 pt-4 sm:grid-cols-2">
-                {ANTHROPOLOGY_LENSES.map((lens) => (
+              {/* Dual-Lens Fieldwork Synthesis Cards with Opposing Ascension Glide */}
+              <div data-ref-lenses="true" className="grid gap-4 pt-4 sm:grid-cols-2">
+                {ANTHROPOLOGY_LENSES.map((lens, lensIdx) => (
                   <div
                     key={lens.place}
-                    className="rounded-sm border border-white/12 bg-[#082032]/65 p-5 backdrop-blur-sm transition-transform duration-500 hover:-translate-y-1"
+                    data-ref-lens-0={lensIdx === 0 ? "true" : undefined}
+                    data-ref-lens-1={lensIdx === 1 ? "true" : undefined}
+                    className="rounded-sm border border-white/12 bg-[#082032]/65 p-5 backdrop-blur-sm transition-transform duration-500 will-change-transform hover:-translate-y-1"
                     style={{
                       borderTopColor: `${lens.accent}88`,
                       borderTopWidth: "2px",
@@ -322,7 +458,7 @@ export function ReflectionClient() {
                     </p>
                   </div>
                 ))}
-              </OceanReveal>
+              </div>
             </div>
           </div>
 
@@ -335,9 +471,15 @@ export function ReflectionClient() {
         {/* ==================================================================
             CHAPTERS 03 & 04 (-450m -> 0m): ASYMMETRIC HORIZON SPREAD
            ================================================================== */}
-        <section className="mt-20 grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+        <section
+          data-ref-horizon="true"
+          className="mt-20 grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-10"
+        >
           {/* Chapter 03: Frosted Integrity Focus Panel */}
-          <article className="rounded-sm border border-white/14 bg-[#071c2c]/72 p-7 backdrop-blur-md sm:p-9 lg:col-span-6">
+          <article
+            data-ref-chap-3="true"
+            className="rounded-sm border border-white/14 bg-[#071c2c]/72 p-7 backdrop-blur-md will-change-transform sm:p-9 lg:col-span-6"
+          >
             <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-3.5">
               <p className="ocean-telemetry text-[#e5ba78]">
                 03 / 04 · {sec3.depthTag}
@@ -359,7 +501,10 @@ export function ReflectionClient() {
           </article>
 
           {/* Chapter 04: Offset Deeper Horizon Outlook Column */}
-          <article className="border-t border-white/15 pt-7 lg:col-span-6 lg:mt-12 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-2">
+          <article
+            data-ref-chap-4="true"
+            className="border-t border-white/15 pt-7 will-change-transform lg:col-span-6 lg:mt-12 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-2"
+          >
             <div className="flex items-center justify-between gap-3">
               <p className="ocean-telemetry text-[#7ed6e3]">
                 04 / 04 · {sec4.depthTag}
@@ -462,14 +607,19 @@ export function ReflectionClient() {
           </div>
         </section>
 
-        {/* Closing Full-Width Centered Serif Italic Quote + Caustic Sheen & Pointer Light Sweep */}
-        <InteractiveQuoteSweep
-          quote={STUDENT_PROFILE.motto}
-          attribution={`${STUDENT_PROFILE.fullName} · ${STUDENT_PROFILE.major} (${STUDENT_PROFILE.className}) · ${STUDENT_PROFILE.universityShort}`}
-        />
+        {/* Closing Full-Width Centered Serif Italic Quote + Sunburst Ascension Bloom */}
+        <div data-ref-quote="true" className="will-change-transform">
+          <InteractiveQuoteSweep
+            quote={STUDENT_PROFILE.motto}
+            attribution={`${STUDENT_PROFILE.fullName} · ${STUDENT_PROFILE.major} (${STUDENT_PROFILE.className}) · ${STUDENT_PROFILE.universityShort}`}
+          />
+        </div>
 
         {/* Single Gesture Finale Touchpoint (Magnetic + 1px SVG Wave -> Home) */}
-        <div className="mt-12 flex flex-col items-center justify-center py-10 text-center">
+        <div
+          data-ref-finale="true"
+          className="mt-12 flex flex-col items-center justify-center py-10 text-center will-change-transform"
+        >
           <div className="relative inline-flex items-center justify-center">
             <span
               aria-hidden="true"
