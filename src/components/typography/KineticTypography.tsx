@@ -113,8 +113,7 @@ export function BuoyancyLineReveal({
                 line.italic ? "italic" : "font-medium"
               } ${sheenClass}`}
               initial={{ y: "105%", opacity: 0.01 }}
-              whileInView={{ y: "0%", opacity: 1 }}
-              viewport={{ once: true, amount: 0.1 }}
+              animate={{ y: "0%", opacity: 1 }}
               transition={{
                 duration: 0.84,
                 delay: 0.06 + idx * 0.08,
