@@ -117,9 +117,15 @@ export function OceanProvider({ children }: { children: React.ReactNode }) {
   const navLockRef = useRef(false);
   const timersRef = useRef<number[]>([]);
 
-  // Clear ambient hover override & ensure clean state on route change
+  // Clear ambient hover override & guarantee transition settles cleanly on route change
   useEffect(() => {
     setAmbientBiomeId(null);
+    const raf = requestAnimationFrame(() => {
+      setTransition(null);
+      setTransitionPhase("idle");
+      navLockRef.current = false;
+    });
+    return () => cancelAnimationFrame(raf);
   }, [pathname]);
 
   useEffect(() => {

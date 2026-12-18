@@ -62,11 +62,9 @@ function WaveDivider() {
 export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const headlineRef = useRef<HTMLHeadingElement>(null);
-  const diveTriggerRef = useRef<HTMLDivElement>(null);
-  const diveFiredRef = useRef(false);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(!hasAvatar);
-  const { navigateWithTransition, liveDepthMeters } = useOcean();
+  const { liveDepthMeters } = useOcean();
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -115,26 +113,13 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           });
         }
       });
-
-      // Auto-Submersion Dive when reaching -50m threshold at bottom of page
-      if (!reduced && diveTriggerRef.current) {
-        ScrollTrigger.create({
-          trigger: diveTriggerRef.current,
-          start: "bottom bottom",
-          onEnter: () => {
-            if (diveFiredRef.current) return;
-            diveFiredRef.current = true;
-            navigateWithTransition("/projects", { style: "submersion" });
-          },
-        });
-      }
     }, rootRef);
 
     return () => {
       split?.revert();
       ctx.revert();
     };
-  }, [navigateWithTransition]);
+  }, []);
 
   const activeChapter = PROFILE_CHAPTERS[activeChapterIdx] ?? PROFILE_CHAPTERS[0];
 
@@ -359,8 +344,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           -50M SUBMERSION THRESHOLD (Auto-dives into /projects at scroll end)
           ==================================================================== */}
       <div
-        ref={diveTriggerRef}
-        className="relative z-20 mx-auto flex min-h-[42vh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center"
+        className="relative z-20 mx-auto flex min-h-[38vh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center"
       >
         <p className="font-mono text-xs tracking-[0.26em] text-ocean-accent">
           CHẠM MỐC -50M · SUBMERSION DIVE
@@ -379,7 +363,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           </span>
         </OceanLink>
         <p className="mt-3 text-xs text-ocean-ink-muted">
-          Tiếp tục cuộn hoặc chạm vào dòng chữ để tiến vào Trạm Lặn Hải Lưu (-50m → -200m).
+          Chạm vào dòng chữ trên để tiến vào Trạm Lặn Hải Lưu (-80m → -3800m).
         </p>
       </div>
     </div>

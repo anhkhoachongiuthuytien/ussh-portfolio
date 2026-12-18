@@ -49,7 +49,9 @@ export function OceanNavigation() {
       const maxScroll =
         document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll > 120 && !commitNavigate) {
-        window.scrollTo({ top: ratio * maxScroll, behavior: "auto" });
+        window.dispatchEvent(
+          new CustomEvent("ocean-scroll-to", { detail: ratio * maxScroll })
+        );
       }
 
       if (commitNavigate) {
