@@ -413,6 +413,53 @@ header a:focus-visible {
   animation: bubble-rise var(--bubble-duration, 0.9s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes ocean-sonar-expand {
+  0% {
+    width: 14px;
+    height: 14px;
+    opacity: 0.72;
+  }
+  70% {
+    opacity: 0.24;
+  }
+  100% {
+    width: 176px;
+    height: 176px;
+    opacity: 0;
+  }
+}
+
+.ocean-sonar-ring {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  pointer-events: none;
+  animation: ocean-sonar-expand 920ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ocean-sonar-ring-inner {
+  position: absolute;
+  inset: 22%;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  opacity: 0.55;
+}
+
+@keyframes ocean-current-flow {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ocean-current-dash {
+  stroke-dasharray: 18 14;
+  animation: ocean-current-flow 2.8s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .caustic-sheen-text {
     animation: none !important;

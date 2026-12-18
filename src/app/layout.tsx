@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import { OceanProvider } from "@/context/OceanContext";
 import { OceanCanvas } from "@/components/ocean/OceanCanvas";
+import { OceanPointerLayer } from "@/components/ocean/OceanPointerLayer";
 import { SmoothScrollProvider } from "@/components/ocean/SmoothScrollProvider";
 import { OceanNavigation } from "@/components/ocean/OceanNavigation";
 import { OceanTransitionOverlay } from "@/components/ocean/OceanTransitionOverlay";
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased selection:bg-ocean-accent/25 selection:text-ocean-ink">
         <OceanProvider>
           <OceanCanvas />
+          <OceanPointerLayer />
           <OceanTransitionOverlay />
           <SmoothScrollProvider>
             <div className="screen-only-shell relative z-10 flex min-h-screen flex-col">

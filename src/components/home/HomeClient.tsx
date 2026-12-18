@@ -60,7 +60,7 @@ function WaveDivider() {
   return (
     <svg
       viewBox="0 0 600 12"
-      className="my-14 h-3 w-full text-ocean-border-strong"
+      className="my-12 h-3 w-full text-ocean-border-strong"
       fill="none"
       preserveAspectRatio="none"
       aria-hidden="true"
@@ -78,6 +78,8 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(!hasAvatar);
+  const [sunTilt, setSunTilt] = useState({ angle: 0, shiftX: 0 });
+  const [plateTilt, setPlateTilt] = useState({ rx: 0, ry: 0 });
   const { liveDepthMeters } = useOcean();
 
   useEffect(() => {
@@ -89,8 +91,8 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
         if (!el) return;
         ScrollTrigger.create({
           trigger: el,
-          start: "top 55%",
-          end: "bottom 45%",
+          start: "top 58%",
+          end: "bottom 42%",
           onEnter: () => setActiveChapterIdx(idx),
           onEnterBack: () => setActiveChapterIdx(idx),
         });
@@ -102,14 +104,60 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
     };
   }, []);
 
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    setSunTilt({
+      angle: nx * 9.5,
+      shiftX: nx * 36,
+    });
+  };
+
+  const handlePlatePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "touch") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5;
+    const ny = (e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5;
+    setPlateTilt({ rx: -ny * 5, ry: nx * 6 });
+  };
+
   const activeChapter = PROFILE_CHAPTERS[activeChapterIdx] ?? PROFILE_CHAPTERS[0];
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className="relative overflow-x-clip">
       {/* ====================================================================
-          100VH OPENING — BUOYANCY HEADLINE + CAUSTIC SHEEN + TELEMETRY DECODE
+          100VH OPENING — INTERACTIVE POINTER-TILTED SUNBEAMS + BUOYANCY TITLE
           ==================================================================== */}
-      <section className="relative flex min-h-screen flex-col justify-between overflow-hidden px-6 pb-10 pt-28 sm:px-10">
+      <section
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={() => setSunTilt({ angle: 0, shiftX: 0 })}
+        className="relative flex min-h-screen flex-col justify-between overflow-hidden px-6 pb-10 pt-28 sm:px-10"
+      >
+        {/* Interactive Surface Sunbeams tilting softly toward cursor */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 z-[1] h-[95vh] w-[140vw] -translate-x-1/2 origin-top transition-transform duration-700 ease-out will-change-transform"
+          style={{
+            transform: `translate3d(calc(-50% + ${sunTilt.shiftX}px), 0, 0) rotate(${sunTilt.angle}deg)`,
+            background:
+              "repeating-conic-gradient(from 162deg at 50% 0%, rgba(255, 240, 206, 0.34) 0deg 3.5deg, transparent 3.5deg 10.5deg, rgba(164, 224, 226, 0.22) 10.5deg 14.5deg, transparent 14.5deg 22deg)",
+            maskImage:
+              "linear-gradient(180deg, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.42) 55%, transparent 94%)",
+            WebkitMaskImage:
+              "linear-gradient(180deg, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.42) 55%, transparent 94%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[44vh] transition-transform duration-700 ease-out"
+          style={{
+            transform: `translate3d(${sunTilt.shiftX * 0.5}px, 0, 0)`,
+            background:
+              "radial-gradient(ellipse 68% 58% at 50% -10%, rgba(255, 236, 198, 0.55) 0%, rgba(182, 230, 228, 0.22) 48%, transparent 100%)",
+          }}
+        />
+
         {/* Subtle interactive liquid-ripple over the sunlit surface */}
         <LiquidRippleOverlay
           topHex="#dff2f0"
@@ -124,7 +172,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
             className="text-ocean-accent"
           />
 
-          {/* Buoyancy Word-by-Word Reveal + Caustic Light Sheen (Diacritic-Safe line-height 1.18) */}
+          {/* Buoyancy Word-by-Word Reveal + Caustic Light Sheen */}
           <BuoyancyHeadline
             text={STUDENT_PROFILE.fullName}
             className="mt-4 text-[clamp(3.15rem,7.2vw,6.75rem)] font-normal text-ocean-ink"
@@ -154,7 +202,7 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
           </blockquote>
         </div>
 
-        {/* Hairline vertical wave thread signaling scroll to dive (NO big button!) */}
+        {/* Hairline vertical wave thread signaling scroll to dive */}
         <div className="relative z-20 mx-auto flex flex-col items-center gap-3 text-center">
           <span className="ocean-telemetry text-[10px] text-ocean-ink-muted">
             CUỘN XUỐNG ĐỂ LẶN · 0M → -50M
@@ -176,202 +224,309 @@ export function HomeClient({ hasAvatar = false }: { hasAvatar?: boolean }) {
       </section>
 
       {/* ====================================================================
-          JOURNEY TELEMETRY ROLLING COUNTER STRIP (07 bài tập · 10 tầng biển · -3800m)
+          UPPER PROFILE BAND: GLASS TELEMETRY DOSSIER (LEFT) + CHAPTERS 01-02
+          INTERWOVEN WITH OVERSIZED JOURNEY METRICS (RIGHT)
+          ==================================================================== */}
+      <section className="relative z-20 mx-auto max-w-6xl px-6 pt-12 pb-16 sm:px-10 lg:pt-18 lg:pb-20">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-14">
+          {/* Left Sticky Column: Frosted Glass Student Telemetry Card + Portrait Cutout */}
+          <div className="lg:col-span-4">
+            <div className="lg:sticky lg:top-28">
+              <div className="rounded-sm border border-ocean-border-strong/70 bg-white/55 p-5 shadow-[0_24px_55px_-34px_rgba(10,31,46,0.34)] backdrop-blur-md">
+                {/* Compact Telemetry Header */}
+                <div className="flex items-center justify-between gap-3 border-b border-ocean-border pb-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <img
+                      src={assetPath(STUDENT_PROFILE.usshLogoPath)}
+                      alt="Logo USSH – ĐHQGHN"
+                      className="h-7 w-7 rounded-full bg-white object-contain p-[1px] shadow-sm"
+                    />
+                    <div>
+                      <p className="font-mono text-[10px] font-medium tracking-[0.16em] text-ocean-accent">
+                        25031116 · K70-NH
+                      </p>
+                      <p className="text-xs font-medium text-ocean-ink">
+                        Nhân học · USSH
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-[10px] tabular-nums text-ocean-ink-muted">
+                    -{liveDepthMeters}m
+                  </span>
+                </div>
+
+                {/* Seamless Editorial Portrait Plate with 3D Hover Tilt */}
+                <div
+                  onPointerMove={handlePlatePointerMove}
+                  onPointerLeave={() => setPlateTilt({ rx: 0, ry: 0 })}
+                  className="mt-4 transition-transform duration-500 ease-out will-change-transform"
+                  style={{
+                    transform: `perspective(900px) rotateX(${plateTilt.rx}deg) rotateY(${plateTilt.ry}deg)`,
+                  }}
+                >
+                  <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-ocean-border/60 shadow-[0_18px_40px_-24px_rgba(10,31,46,0.32)]">
+                    <img
+                      src={assetPath("/images/biomes/home-plate-01.jpg")}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-full w-full scale-105 object-cover object-center opacity-75"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, rgba(235, 246, 245, 0.34) 0%, rgba(215, 238, 238, 0.14) 55%, rgba(12, 44, 64, 0.72) 100%)",
+                      }}
+                    />
+
+                    {!avatarFailed && (
+                      <img
+                        src={assetPath(STUDENT_PROFILE.avatarPath)}
+                        alt={`Chân dung ${STUDENT_PROFILE.fullName}`}
+                        onError={() => setAvatarFailed(true)}
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top drop-shadow-[0_10px_22px_rgba(8,30,44,0.28)]"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, rgba(10, 31, 46, 0) 0%, rgba(10, 31, 46, 0.8) 100%)",
+                      }}
+                    />
+
+                    <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3.5 text-white">
+                      <span className="ocean-telemetry w-fit rounded-sm bg-[#0a1f2e]/45 px-1.5 py-0.5 text-[9px] text-white/95 backdrop-blur-[2px]">
+                        PLATE 01 · 0M
+                      </span>
+                      <div className="drop-shadow-[0_2px_8px_rgba(4,16,28,0.85)]">
+                        <p className="font-editorial text-xl leading-[1.2]">
+                          {STUDENT_PROFILE.fullName}
+                        </p>
+                        <p className="ocean-telemetry mt-0.5 text-[9.5px] opacity-90">
+                          {STUDENT_PROFILE.courseClass} · {STUDENT_PROFILE.universityShort}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Compact Telemetry Specs Footer */}
+                <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ocean-border pt-3.5 font-mono text-[10px]">
+                  <div>
+                    <dt className="tracking-[0.14em] text-ocean-ink-muted/75">
+                      CHƯƠNG ĐANG XEM
+                    </dt>
+                    <dd className="mt-0.5 font-sans text-xs font-medium text-ocean-ink">
+                      {activeChapter.fullTitle}
+                    </dd>
+                  </div>
+                  <div className="text-right">
+                    <dt className="tracking-[0.14em] text-ocean-ink-muted/75">
+                      ĐỊA ĐIỂM
+                    </dt>
+                    <dd className="mt-0.5 font-sans text-xs font-medium text-ocean-ink">
+                      USSH – ĐHQGHN
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* Minimal chapter anchor ticks */}
+                <div className="mt-4 hidden space-y-1.5 border-t border-ocean-border pt-3.5 lg:block">
+                  {PROFILE_CHAPTERS.map((chap, idx) => (
+                    <a
+                      key={chap.id}
+                      href={`#${chap.id}`}
+                      className={`flex items-baseline justify-between text-[12.5px] transition-colors ${
+                        idx === activeChapterIdx
+                          ? "font-medium text-ocean-ink"
+                          : "text-ocean-ink-muted/75 hover:text-ocean-ink"
+                      }`}
+                    >
+                      <span>{chap.fullTitle}</span>
+                      <span className="font-mono text-[10px] tabular-nums text-ocean-accent">
+                        {chap.depth}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Editorial Column: Chapter 01 + Oversized Journey Metrics + Chapter 02 */}
+          <div className="lg:col-span-8">
+            {/* Chapter 01: Mục tiêu học tập */}
+            <div id={PROFILE_CHAPTERS[0].id} className="scroll-mt-28">
+              <ScrollReadingParagraph>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="ocean-telemetry text-ocean-accent">
+                    {PROFILE_CHAPTERS[0].depth}
+                  </span>
+                  <span className="ocean-telemetry text-[11px] text-ocean-ink-muted">
+                    01 / 04
+                  </span>
+                </div>
+                <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-[2.7rem]">
+                  <span className="italic">{PROFILE_CHAPTERS[0].italicLead}</span>{" "}
+                  <span className="font-medium">{PROFILE_CHAPTERS[0].restTitle}</span>
+                </h2>
+                <p className="ocean-body mt-5 text-ocean-ink-muted">
+                  {PROFILE_CHAPTERS[0].body}
+                </p>
+              </ScrollReadingParagraph>
+            </div>
+
+            {/* Oversized Journey Metrics Band interwoven inside right editorial flow */}
+            <div
+              aria-label="Chỉ số hành trình đại dương"
+              className="my-14 border-y border-ocean-border-strong/80 py-9"
+            >
+              <div className="grid grid-cols-3 gap-4 sm:gap-8">
+                <div>
+                  <TabularRollingCounter
+                    target={7}
+                    padZero={2}
+                    className="font-editorial text-[clamp(2.4rem,5.2vw,4.35rem)] font-normal leading-none text-ocean-ink"
+                  />
+                  <p className="ocean-telemetry mt-2 text-[10px] text-ocean-ink-muted sm:text-[11px]">
+                    BÀI TẬP
+                  </p>
+                </div>
+                <div className="border-l border-ocean-border pl-4 sm:pl-8">
+                  <TabularRollingCounter
+                    target={10}
+                    padZero={2}
+                    className="font-editorial text-[clamp(2.4rem,5.2vw,4.35rem)] font-normal leading-none text-ocean-ink"
+                  />
+                  <p className="ocean-telemetry mt-2 text-[10px] text-ocean-ink-muted sm:text-[11px]">
+                    TẦNG BIỂN
+                  </p>
+                </div>
+                <div className="border-l border-ocean-border pl-4 sm:pl-8">
+                  <TabularRollingCounter
+                    target={3800}
+                    prefix="-"
+                    suffix="m"
+                    className="font-editorial text-[clamp(2.1rem,4.8vw,4.15rem)] font-normal leading-none text-ocean-accent"
+                  />
+                  <p className="ocean-telemetry mt-2 text-[10px] text-ocean-ink-muted sm:text-[11px]">
+                    RÃNH VỰC SÂU
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Chapter 02: Định hướng phát triển cá nhân */}
+            <div id={PROFILE_CHAPTERS[1].id} className="scroll-mt-28">
+              <ScrollReadingParagraph>
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="ocean-telemetry text-ocean-accent">
+                    {PROFILE_CHAPTERS[1].depth}
+                  </span>
+                  <span className="ocean-telemetry text-[11px] text-ocean-ink-muted">
+                    02 / 04
+                  </span>
+                </div>
+                <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-[2.7rem]">
+                  <span className="italic">{PROFILE_CHAPTERS[1].italicLead}</span>{" "}
+                  <span className="font-medium">{PROFILE_CHAPTERS[1].restTitle}</span>
+                </h2>
+                <p className="ocean-body mt-5 text-ocean-ink-muted">
+                  {PROFILE_CHAPTERS[1].body}
+                </p>
+              </ScrollReadingParagraph>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================================================
+          PANORAMIC FULL-WIDTH OCEAN WIDE BREAK (Cuts reading rhythm cleanly)
           ==================================================================== */}
       <section
-        aria-label="Chỉ số hành trình đại dương"
-        className="relative z-20 mx-auto max-w-6xl px-6 py-8 sm:px-10"
+        aria-label="Khoảng nghỉ mặt biển tầng ánh sáng"
+        className="relative z-20 mx-auto max-w-7xl px-4 py-6 sm:px-8"
       >
-        <div className="grid grid-cols-3 gap-4 border-y border-ocean-border py-7 sm:gap-8">
-          <div>
-            <TabularRollingCounter
-              target={7}
-              padZero={2}
-              className="text-2xl font-medium text-ocean-ink sm:text-4xl"
-            />
-            <p className="ocean-telemetry mt-1.5 text-[10px] text-ocean-ink-muted sm:text-[11px]">
-              BÀI TẬP HỌC PHẦN
+        <div className="relative">
+          <CurtainsWaveImage
+            src={BIOMES.surface.imagePath}
+            alt="Ánh nắng sớm xuyên qua mặt biển tầng 0m đến -50m"
+            topHex="#d8eceb"
+            bottomHex="#134e6f"
+            accentHex="#c86446"
+            className="aspect-[16/9] w-full rounded-sm shadow-[0_30px_70px_-38px_rgba(10,31,46,0.45)] sm:aspect-[21/9]"
+          />
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="ocean-telemetry text-[10.5px] text-ocean-ink-muted">
+              TẦNG ÁNH SÁNG (-26M) · KHOẢNG MỞ MẶT BIỂN GIỮA HÀNH TRÌNH HỒ SƠ
             </p>
-          </div>
-          <div className="border-l border-ocean-border pl-4 sm:pl-8">
-            <TabularRollingCounter
-              target={10}
-              padZero={2}
-              className="text-2xl font-medium text-ocean-ink sm:text-4xl"
-            />
-            <p className="ocean-telemetry mt-1.5 text-[10px] text-ocean-ink-muted sm:text-[11px]">
-              TẦNG SINH THÁI BIỂN
-            </p>
-          </div>
-          <div className="border-l border-ocean-border pl-4 sm:pl-8">
-            <TabularRollingCounter
-              target={3800}
-              prefix="-"
-              suffix="m"
-              className="text-2xl font-medium text-ocean-accent sm:text-4xl"
-            />
-            <p className="ocean-telemetry mt-1.5 text-[10px] text-ocean-ink-muted sm:text-[11px]">
-              ĐỘ SÂU RÃNH VỰC
+            <p className="ocean-telemetry text-[10.5px] text-ocean-accent">
+              0M → -50M · EPIPELAGIC
             </p>
           </div>
         </div>
       </section>
 
       {/* ====================================================================
-          ASYMMETRIC 2-COLUMN EDITORIAL MAGAZINE PROFILE (SCROLL-SCRUBBED LIGHT)
+          LOWER ASYMMETRIC EDITORIAL BAND (Chapters 03 & 04 — No 2-Col Clone)
           ==================================================================== */}
-      <section className="relative z-20 mx-auto max-w-6xl px-6 py-14 sm:px-10 lg:py-22">
+      <section className="relative z-20 mx-auto max-w-6xl px-6 py-16 sm:px-10 lg:py-22">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* Left Sticky Column: Live Depth + Active Section + Cutout Portrait Plate */}
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-28">
-              <p className="ocean-telemetry text-ocean-accent">
-                ĐỘ SÂU HIỆN TẠI · -{liveDepthMeters}M
-              </p>
-              <p className="font-editorial mt-2 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-4xl">
-                <span className="italic">{activeChapter.italicLead}</span>{" "}
-                <span>{activeChapter.restTitle}</span>
-              </p>
-              <p className="ocean-telemetry mt-1.5 text-[11px] text-ocean-ink-muted">
-                {activeChapter.depth} · HỒ SƠ CÁ NHÂN
-              </p>
-
-              {/* Seamless Editorial Portrait Plate: Transparent cutout integrated naturally over sunlit surface */}
-              <div className="mt-8 w-56 sm:w-64">
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm border border-ocean-border/60 shadow-[0_18px_45px_-26px_rgba(10,31,46,0.35)]">
-                  {/* Soft sunlit ocean surface backdrop */}
-                  <img
-                    src={assetPath("/images/biomes/home-plate-01.jpg")}
-                    alt=""
-                    aria-hidden="true"
-                    className="h-full w-full scale-105 object-cover object-center opacity-75"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(235, 246, 245, 0.36) 0%, rgba(215, 238, 238, 0.14) 55%, rgba(12, 44, 64, 0.72) 100%)",
-                    }}
-                  />
-
-                  {/* Transparent cutout portrait flush to frame top & bottom so sunlit ocean glows cleanly on both sides */}
-                  {!avatarFailed && (
-                    <img
-                      src={assetPath(STUDENT_PROFILE.avatarPath)}
-                      alt={`Chân dung ${STUDENT_PROFILE.fullName}`}
-                      onError={() => setAvatarFailed(true)}
-                      className="pointer-events-none absolute inset-0 h-full w-full object-cover object-top drop-shadow-[0_10px_22px_rgba(8,30,44,0.28)]"
-                    />
-                  )}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-28"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(10, 31, 46, 0) 0%, rgba(10, 31, 46, 0.78) 100%)",
-                    }}
-                  />
-
-                  {/* Minimal top/bottom archival plate labels */}
-                  <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 text-white">
-                    <div className="flex items-center justify-between">
-                      <span className="ocean-telemetry rounded-sm bg-[#0a1f2e]/45 px-1.5 py-0.5 text-[9px] text-white/95 backdrop-blur-[2px]">
-                        PLATE 01 · 0M
-                      </span>
-                      <img
-                        src={assetPath(STUDENT_PROFILE.usshLogoPath)}
-                        alt=""
-                        aria-hidden="true"
-                        className="h-5 w-5 rounded-full bg-white/90 object-contain p-[1px] shadow-sm"
-                      />
-                    </div>
-                    <div className="drop-shadow-[0_2px_8px_rgba(4,16,28,0.85)]">
-                      <p className="font-editorial text-xl leading-[1.2]">
-                        {STUDENT_PROFILE.fullName}
-                      </p>
-                      <p className="ocean-telemetry mt-0.5 text-[9.5px] opacity-90">
-                        {STUDENT_PROFILE.major} · {STUDENT_PROFILE.className} · {STUDENT_PROFILE.universityShort}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+          {/* Chapter 03: Compact left editorial note */}
+          <div id={PROFILE_CHAPTERS[2].id} className="scroll-mt-28 lg:col-span-5">
+            <ScrollReadingParagraph>
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="ocean-telemetry text-ocean-accent">
+                  {PROFILE_CHAPTERS[2].depth}
+                </span>
+                <span className="ocean-telemetry text-[11px] text-ocean-ink-muted">
+                  03 / 04
+                </span>
               </div>
-
-              {/* Minimal index ticks (non-button subtle text anchors) */}
-              <div className="mt-8 hidden space-y-2.5 border-l border-ocean-border pl-4 lg:block">
-                {PROFILE_CHAPTERS.map((chap, idx) => (
-                  <a
-                    key={chap.id}
-                    href={`#${chap.id}`}
-                    className={`block text-[13px] transition-colors ${
-                      idx === activeChapterIdx
-                        ? "font-medium text-ocean-ink"
-                        : "text-ocean-ink-muted/75 hover:text-ocean-ink"
-                    }`}
-                  >
-                    <span className="font-mono mr-2 text-[10px] tabular-nums text-ocean-accent">
-                      {chap.depth}
-                    </span>
-                    {chap.fullTitle}
-                  </a>
-                ))}
-              </div>
-            </div>
+              <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-[2.45rem]">
+                <span className="italic">{PROFILE_CHAPTERS[2].italicLead}</span>{" "}
+                <span className="font-medium">{PROFILE_CHAPTERS[2].restTitle}</span>
+              </h2>
+              <p className="ocean-body mt-5 text-ocean-ink-muted">
+                {PROFILE_CHAPTERS[2].body}
+              </p>
+            </ScrollReadingParagraph>
           </div>
 
-          {/* Right Editorial Column: Scroll-Scrubbed Reading Light + 17px-18px Body (58ch-64ch) */}
-          <div className="lg:col-span-8">
-            {PROFILE_CHAPTERS.map((chap, idx) => (
-              <div key={chap.id} id={chap.id} className="scroll-mt-28">
-                <ScrollReadingParagraph>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="ocean-telemetry text-ocean-accent">
-                      {chap.depth}
-                    </span>
-                    <span className="ocean-telemetry text-[11px] text-ocean-ink-muted">
-                      0{idx + 1} / 04
-                    </span>
-                  </div>
-
-                  <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-[2.6rem]">
-                    <span className="italic">{chap.italicLead}</span>{" "}
-                    <span className="font-medium">{chap.restTitle}</span>
-                  </h2>
-
-                  <p className="ocean-body mt-5 text-ocean-ink-muted">
-                    {chap.body}
-                  </p>
-                </ScrollReadingParagraph>
-
-                {/* Scroll-distorted Curtains.js editorial ocean visual between chapter 2 & 3 */}
-                {idx === 1 && (
-                  <div className="my-12">
-                    <CurtainsWaveImage
-                      src={BIOMES.surface.imagePath}
-                      alt="Ánh nắng sớm xuyên qua mặt biển tầng 0m đến -50m"
-                      topHex="#d8eceb"
-                      bottomHex="#134e6f"
-                      accentHex="#c86446"
-                      className="aspect-[16/9] w-full"
-                    />
-                    <p className="ocean-telemetry mt-3 text-[11px] text-ocean-ink-muted">
-                      TẦNG ÁNH SÁNG (-26M) · NƠI RÙA BIỂN XANH VÀ ĐÀN CÁ LƯỚT QUA
-                    </p>
-                  </div>
-                )}
-
-                {idx < PROFILE_CHAPTERS.length - 1 && <WaveDivider />}
+          {/* Chapter 04: Offset deeper right exhibition statement */}
+          <div
+            id={PROFILE_CHAPTERS[3].id}
+            className="scroll-mt-28 border-t border-ocean-border pt-10 lg:col-span-7 lg:mt-10 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0"
+          >
+            <ScrollReadingParagraph>
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="ocean-telemetry text-ocean-accent">
+                  {PROFILE_CHAPTERS[3].depth}
+                </span>
+                <span className="ocean-telemetry text-[11px] text-ocean-ink-muted">
+                  04 / 04
+                </span>
               </div>
-            ))}
+              <h2 className="font-editorial mt-3 text-3xl font-normal leading-[1.2] text-ocean-ink sm:text-[2.65rem]">
+                <span className="italic">{PROFILE_CHAPTERS[3].italicLead}</span>{" "}
+                <span className="font-medium">{PROFILE_CHAPTERS[3].restTitle}</span>
+              </h2>
+              <p className="ocean-body mt-5 text-ocean-ink-muted">
+                {PROFILE_CHAPTERS[3].body}
+              </p>
+            </ScrollReadingParagraph>
           </div>
         </div>
+        <WaveDivider />
       </section>
 
       {/* ====================================================================
           -50M SUBMERSION THRESHOLD (Explicit Magnetic Wave Link -> /projects)
           ==================================================================== */}
-      <div className="relative z-20 mx-auto flex min-h-[38vh] max-w-4xl flex-col items-center justify-center px-6 py-20 text-center">
+      <div className="relative z-20 mx-auto flex min-h-[34vh] max-w-4xl flex-col items-center justify-center px-6 pb-20 pt-4 text-center">
         <p className="ocean-telemetry text-ocean-accent">
           CHẠM MỐC -50M · SUBMERSION DIVE
         </p>

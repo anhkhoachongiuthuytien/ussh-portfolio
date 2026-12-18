@@ -35,7 +35,7 @@ export function ReflectionClient() {
   const deepWaterShift = p * 0.55;
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen overflow-x-clip">
       {/* Subtle deep-abyss -> deep-cerulean underwater tone shift (always dark, never white/cream) */}
       <div
         aria-hidden="true"
@@ -124,15 +124,18 @@ export function ReflectionClient() {
                 />
 
                 {idx === 1 && (
-                  <div className="py-8">
+                  <div className="py-10 sm:-mx-8 lg:-mx-20">
                     <CurtainsWaveImage
                       src={BIOMES.ascent.imagePath}
                       alt="Ánh bình minh xuyên mặt biển từ dưới nước nhìn lên"
                       topHex="#ffe8c2"
                       bottomHex="#174c63"
                       accentHex="#e0a96d"
-                      className="aspect-[16/9] w-full"
+                      className="aspect-[16/9] w-full rounded-sm shadow-[0_32px_80px_-40px_rgba(2,10,18,0.88)] sm:aspect-[21/10]"
                     />
+                    <p className="ocean-telemetry mt-3 px-1 text-[10.5px] text-[#9ec7d8]">
+                      CỬA SỔ SNELL · ÁNH NẮNG MẶT BIỂN NHÌN TỪ DƯỚI ĐỘ SÂU
+                    </p>
                   </div>
                 )}
 
@@ -147,7 +150,7 @@ export function ReflectionClient() {
           })}
         </div>
 
-        {/* 7-Depth Synthesis Index with Kinetic Hover Shift (+8px glide + accent glow + sibling dim to 0.4) */}
+        {/* 7-Depth Synthesis Index with Biome-Specific Accent Illumination & Kinetic Hover Shift */}
         <section className="mt-24 border-t border-white/20 pt-12">
           <p className="ocean-telemetry text-[#e5ba78]">
             BẢY DẤU MỐC ĐỘ SÂU ĐÃ ĐI QUA
@@ -156,6 +159,7 @@ export function ReflectionClient() {
             {PROJECTS.map((project) => {
               const isActive = hoveredMilestone === project.slug;
               const isDimmed = hoveredMilestone !== null && !isActive;
+              const biomeAccent = BIOMES[project.biomeId].threeColors.accent;
 
               return (
                 <OceanLink
@@ -166,24 +170,43 @@ export function ReflectionClient() {
                   onMouseLeave={() => setHoveredMilestone(null)}
                   onFocus={() => setHoveredMilestone(project.slug)}
                   onBlur={() => setHoveredMilestone(null)}
-                  className={`group flex items-baseline justify-between gap-4 border-b border-white/15 py-3 text-[15px] transition-all duration-300 ease-out ${
+                  className={`group flex items-baseline justify-between gap-4 border-b py-3.5 text-[15px] transition-all duration-300 ease-out ${
                     isActive
-                      ? "translate-x-2 border-[#e5ba78]/55 text-white"
+                      ? "translate-x-2 text-white"
                       : isDimmed
-                        ? "opacity-40 text-[#d8eaf4]"
-                        : "text-[#e8f4fa]"
+                        ? "border-white/12 text-[#d8eaf4] opacity-40"
+                        : "border-white/15 text-[#e8f4fa]"
                   }`}
+                  style={
+                    isActive
+                      ? {
+                          borderBottomColor: biomeAccent,
+                          background: `linear-gradient(90deg, ${biomeAccent}18 0%, transparent 85%)`,
+                        }
+                      : undefined
+                  }
                 >
-                  <span className="font-medium leading-snug">
-                    <span className="font-mono mr-2 text-[11px] tabular-nums text-[#8ab4c8]">
+                  <span className="flex items-baseline gap-2.5 font-medium leading-snug">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-1.5 w-1.5 shrink-0 translate-y-[-2px] rounded-full transition-all duration-300"
+                      style={{
+                        backgroundColor: biomeAccent,
+                        boxShadow: isActive ? `0 0 10px ${biomeAccent}` : "none",
+                        opacity: isActive ? 1 : 0.55,
+                      }}
+                    />
+                    <span className="font-mono text-[11px] tabular-nums text-[#8ab4c8]">
                       0{project.order}
                     </span>
-                    {project.shortTitle}
+                    <span>{project.shortTitle}</span>
                   </span>
                   <span
-                    className={`font-mono shrink-0 text-xs tabular-nums transition-colors duration-300 ${
-                      isActive ? "font-semibold text-[#e5ba78]" : "text-[#9ec7d8]"
-                    }`}
+                    className="font-mono shrink-0 text-xs tabular-nums transition-colors duration-300"
+                    style={{
+                      color: isActive ? biomeAccent : "#9ec7d8",
+                      fontWeight: isActive ? 600 : 400,
+                    }}
                   >
                     {project.depthLabel}
                   </span>
