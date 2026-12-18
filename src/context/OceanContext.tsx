@@ -65,6 +65,7 @@ interface OceanContextValue {
   setScrollProgress: (v: number) => void;
   scrollVelocity: React.MutableRefObject<number>;
   liveDepthMeters: number;
+  setAtlasLiveDepth: (meters: number | null) => void;
   setAmbientBiomeId: (id: BiomeId | null) => void;
   pointer: React.MutableRefObject<{
     x: number;
@@ -99,6 +100,7 @@ export function OceanProvider({ children }: { children: React.ReactNode }) {
 
   const currentBiome = useMemo(() => getBiomeForPath(pathname), [pathname]);
   const [ambientBiomeId, setAmbientBiomeId] = useState<BiomeId | null>(null);
+  const [atlasLiveDepth, setAtlasLiveDepth] = useState<number | null>(null);
   const [ecosystemMode, setEcosystemMode] = useState<EcosystemMode>("full");
   const [transition, setTransition] = useState<TransitionState | null>(null);
   const [transitionPhase, setTransitionPhase] = useState<TransitionPhase>("idle");
@@ -120,6 +122,7 @@ export function OceanProvider({ children }: { children: React.ReactNode }) {
   // Clear ambient hover override & guarantee transition settles cleanly on route change
   useEffect(() => {
     setAmbientBiomeId(null);
+    setAtlasLiveDepth(null);
     const raf = requestAnimationFrame(() => {
       setTransition(null);
       setTransitionPhase("idle");
@@ -157,9 +160,12 @@ export function OceanProvider({ children }: { children: React.ReactNode }) {
       return Math.round(p * 50); // 0m -> -50m
     }
     if (clean === "/projects") {
-      // Smoothly reflects hovered specimen depth OR continuous scroll depth (-80m -> -3800m)
+      // Exact depth of hovered specimen OR geometrically centered specimen (-80m -> -3800m)
       if (ambientBiomeId && BIOMES[ambientBiomeId]) {
         return Math.max(80, BIOMES[ambientBiomeId].depthMeters);
+      }
+      if (atlasLiveDepth !== null) {
+        return Math.max(80, Math.min(3800, Math.round(atlasLiveDepth)));
       }
       return interpolateAtlasDepth(p);
     }
@@ -167,7 +173,13 @@ export function OceanProvider({ children }: { children: React.ReactNode }) {
       return Math.max(0, Math.round(3800 * (1 - p))); // -3800m -> 0m
     }
     return Math.max(0, currentBiome.depthMeters);
-  }, [pathname, scrollProgress, ambientBiomeId, currentBiome.depthMeters]);
+  }, [
+    pathname,
+    scrollProgress,
+    ambientBiomeId,
+    atlasLiveDepth,
+    currentBiome.depthMeters,
+  ]);
 
   // Auto-adapt to prefers-reduced-motion & track pointer velocity for fluid/boids reactions
   useEffect(() => {
@@ -304,6 +316,7 @@ export function OceanProvider({ children }: { children: React.ReactNode }) {
       setScrollProgress,
       scrollVelocity,
       liveDepthMeters,
+      setAtlasLiveDepth,
       setAmbientBiomeId: safeSetAmbientBiomeId,
       pointer,
     }),

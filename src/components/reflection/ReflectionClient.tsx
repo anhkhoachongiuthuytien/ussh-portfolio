@@ -53,8 +53,22 @@ export function ReflectionClient() {
         className="pointer-events-none fixed inset-x-0 top-0 z-[2] h-[72vh]"
         style={{
           background:
-            "radial-gradient(ellipse 72% 48% at 50% -6%, rgba(255, 224, 162, 0.52) 0%, rgba(114, 212, 226, 0.24) 36%, rgba(20, 74, 108, 0.08) 64%, transparent 100%)",
+            "radial-gradient(ellipse 68% 46% at 50% -8%, rgba(255, 224, 162, 0.48) 0%, rgba(114, 212, 226, 0.22) 34%, rgba(20, 74, 108, 0.08) 62%, transparent 100%)",
           opacity: sunRayOpacity,
+          mixBlendMode: "screen",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[2] h-[68vh]"
+        style={{
+          background:
+            "repeating-conic-gradient(from 156deg at 50% -18%, rgba(255, 232, 184, 0.22) 0deg 4deg, transparent 4deg 11deg, rgba(126, 214, 227, 0.16) 11deg 15deg, transparent 15deg 23deg)",
+          maskImage:
+            "linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.38) 54%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.38) 54%, transparent 100%)",
+          opacity: 0.06 + p * 0.44,
           mixBlendMode: "screen",
         }}
       />

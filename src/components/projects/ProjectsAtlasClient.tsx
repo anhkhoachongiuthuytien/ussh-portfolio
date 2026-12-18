@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { BIOMES, PROJECTS } from "@/data/portfolio";
 import { useOcean } from "@/context/OceanContext";
 import { OceanLink } from "@/components/ocean/OceanLink";
@@ -18,12 +18,73 @@ import {
  * - Unified dark deep-ocean palette (never flashes light)
  */
 export function ProjectsAtlasClient() {
-  const { setAmbientBiomeId } = useOcean();
+  const { setAmbientBiomeId, setAtlasLiveDepth, scrollProgress } = useOcean();
   const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
   const [pointerShift, setPointerShift] = useState<{ x: number; y: number }>({
     x: 0,
     y: 0,
   });
+  const listRef = useRef<HTMLOListElement>(null);
+
+  // Continuously interpolate live depth rail directly from the specimen currently centered in viewport (-80m -> -3800m)
+  useEffect(() => {
+    const computeCenteredDepth = () => {
+      const list = listRef.current;
+      if (!list) return;
+      const items = Array.from(
+        list.querySelectorAll<HTMLLIElement>("[data-specimen-depth]")
+      );
+      if (!items.length) return;
+
+      const midY = window.innerHeight * 0.5;
+      const centers = items.map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          y: r.top + r.height * 0.5,
+          depth: Number(el.dataset.specimenDepth || 80),
+        };
+      });
+
+      if (midY <= centers[0].y) {
+        setAtlasLiveDepth(centers[0].depth);
+        return;
+      }
+      const last = centers[centers.length - 1];
+      if (midY >= last.y) {
+        setAtlasLiveDepth(last.depth);
+        return;
+      }
+      for (let i = 0; i < centers.length - 1; i++) {
+        const a = centers[i];
+        const b = centers[i + 1];
+        if (midY >= a.y && midY <= b.y) {
+          const span = Math.max(1, b.y - a.y);
+          const t = (midY - a.y) / span;
+          setAtlasLiveDepth(Math.round(a.depth + (b.depth - a.depth) * t));
+          return;
+        }
+      }
+    };
+
+    computeCenteredDepth();
+
+    let rafId = 0;
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        computeCenteredDepth();
+      });
+    };
+
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [scrollProgress, setAtlasLiveDepth]);
 
   const handleSpecimenEnter = (
     slug: string,
@@ -87,7 +148,7 @@ export function ProjectsAtlasClient() {
           />
         </svg>
 
-        <ol className="relative space-y-28 sm:space-y-36">
+        <ol ref={listRef} className="relative space-y-28 sm:space-y-36">
           {PROJECTS.map((project, idx) => {
             const isRight = idx % 2 === 1;
             const pBiome = BIOMES[project.biomeId];
@@ -97,6 +158,7 @@ export function ProjectsAtlasClient() {
             return (
               <li
                 key={project.slug}
+                data-specimen-depth={project.depthMeters}
                 className={`relative flex flex-col transition-opacity duration-500 ${
                   isRight ? "lg:items-end" : "lg:items-start"
                 } ${isDimmed ? "opacity-55" : "opacity-100"}`}

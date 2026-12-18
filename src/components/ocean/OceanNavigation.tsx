@@ -26,13 +26,31 @@ const EXHIBITION_NAV = [
  */
 export function OceanNavigation() {
   const pathname = usePathname();
-  const { liveDepthMeters, navigateWithTransition } = useOcean();
+  const { liveDepthMeters, navigateWithTransition, scrollProgress } = useOcean();
   const trackRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
   const [hoverStopIdx, setHoverStopIdx] = useState<number | null>(null);
 
   const isProjectDetail =
     pathname.startsWith("/projects/") && pathname !== "/projects";
+  const cleanPath = pathname.replace(/\/$/, "") || "/";
+  const p = Math.min(1, Math.max(0, scrollProgress));
+
+  // Smooth scroll-interpolated deep-ocean header tint on /projects & /reflection (never flashes light)
+  const headerScrollStyle: React.CSSProperties | undefined =
+    cleanPath === "/reflection"
+      ? {
+          backgroundColor: `rgba(${Math.round(8 + p * 8)}, ${Math.round(
+            23 + p * 27
+          )}, ${Math.round(41 + p * 35)}, 0.84)`,
+        }
+      : cleanPath === "/projects"
+      ? {
+          backgroundColor: `rgba(${Math.round(14 - p * 7)}, ${Math.round(
+            38 - p * 18
+          )}, ${Math.round(62 - p * 26)}, 0.84)`,
+        }
+      : undefined;
 
   const safeDepth = Math.max(0, liveDepthMeters);
   const pressureAtm = (1 + safeDepth / 10).toFixed(1);
@@ -98,8 +116,11 @@ export function OceanNavigation() {
 
   return (
     <>
-      {/* Adaptive Frosted Minimal Top Header — rock-solid color sync with active biome */}
-      <header className="no-print fixed left-0 right-0 top-0 z-40 border-b border-ocean-border/60 bg-ocean-bg/85 px-3 py-3.5 text-ocean-ink backdrop-blur-md transition-colors duration-700 sm:px-10 sm:py-4">
+      {/* Adaptive Frosted Minimal Top Header — smooth scroll-interpolated dark sync on deep pages */}
+      <header
+        style={headerScrollStyle}
+        className="no-print fixed left-0 right-0 top-0 z-40 border-b border-ocean-border/60 bg-ocean-bg/85 px-3 py-3.5 text-ocean-ink backdrop-blur-md transition-colors duration-700 sm:px-10 sm:py-4"
+      >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 sm:gap-3">
           {/* Left slot: Official USSH emblem + flat ← Hải trình on project detail pages, or monogram on main routes */}
           <div className="shrink-0">
